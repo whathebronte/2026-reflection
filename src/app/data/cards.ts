@@ -17,11 +17,11 @@ export const CARDS: readonly Card[] = [
     text: 'What made you smile the most this year?',
   },
   {
-    id: 'l1-joy',
+    id: 'l1-biggest-change',
     kind: 'question',
     level: 1,
     source: 'physical cards',
-    text: 'Who or what brought you the most joy this year?',
+    text: 'What was the biggest change in your life this year?',
   },
   {
     id: 'l1-wish-more',
@@ -99,11 +99,11 @@ export const CARDS: readonly Card[] = [
     text: 'What are you craving for?',
   },
   {
-    id: 'l2-let-go',
+    id: 'l2-showed-up',
     kind: 'question',
     level: 2,
     source: 'physical cards',
-    text: 'What did you let go of this year that you thought you never could?',
+    text: 'Who showed up for you this year when you needed them?',
   },
   {
     id: 'l2-vulnerable',
@@ -120,11 +120,11 @@ export const CARDS: readonly Card[] = [
     text: "What's a boundary you set this year?",
   },
   {
-    id: 'l2-grown-relationships',
+    id: 'l2-grew-closer',
     kind: 'question',
     level: 2,
     source: 'physical cards',
-    text: "What's one way you've grown in your relationships this year?",
+    text: 'Who did you grow closer to this year, and what brought you together?',
   },
   {
     id: 'l2-learned-relationships',
@@ -175,11 +175,11 @@ export const CARDS: readonly Card[] = [
 
   // Level 3: The Next Chapter
   {
-    id: 'l3-truth',
+    id: 'l3-try-new',
     kind: 'question',
     level: 3,
     source: 'physical cards',
-    text: "What's one truth about yourself you want to embrace next year?",
+    text: "What's something you want to try next year that you've never done?",
   },
   {
     id: 'l3-advice',
@@ -234,6 +234,6 @@ export const CARDS: readonly Card[] = [
     kind: 'question',
     level: 3,
     source: '2025 app',
-    text: 'What did fear stop you from doing this year, and will you do it next year?',
+    text: 'What did fear stop you from doing this year?',
   },
 ];
