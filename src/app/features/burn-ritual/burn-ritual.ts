@@ -35,7 +35,7 @@ const PROMPT = 'type here';
     <canvas #glfire class="fire" aria-hidden="true"></canvas>
     <canvas #fire class="fire" aria-hidden="true"></canvas>
     @if (stage() !== 'done') {
-      <h2 id="burn-title">I'm leaving behind...</h2>
+      <h2 id="burn-title">I'm leaving behind…</h2>
       <div class="sheet" #sheet [class.hidden]="stage() === 'burning'">
         <div class="mirror" #mirror aria-hidden="true"></div>
         <textarea
