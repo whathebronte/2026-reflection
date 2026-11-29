@@ -223,10 +223,11 @@ export const CARDS: readonly Card[] = [
     source: 'physical cards',
     allPlayers: true,
     ritual: 'burn',
-    text: 'Write down one fear you want to leave behind. Fold it, put it in the centre, then burn them together.',
+    alwaysLast: true,
+    text: 'Write down one thing you want to leave behind. Fold it, put it in the centre, then burn them together.',
     partnerText:
-      'Each write down one fear you want to leave behind. Fold them up, then burn them together.',
-    soloText: 'Write down one fear you want to leave behind, then burn it.',
+      'Each write down one thing you want to leave behind. Fold them up, then burn them together.',
+    soloText: 'Write down one thing you want to leave behind, then burn it.',
   },
   {
     id: 'l3-fear',

@@ -39,6 +39,16 @@ describe('buildSequence', () => {
   });
 });
 
+describe('closing cards', () => {
+  it('always ends Level 3 with the burn ritual card, however the deck is shuffled', () => {
+    for (let i = 0; i < 20; i++) {
+      const seq = buildSequence(CARDS);
+      const beforeEnd = seq.at(-2);
+      expect(beforeEnd?.kind === 'card' && beforeEnd.card.id).toBe('l3-wild-burn');
+    }
+  });
+});
+
 describe('cardText', () => {
   const wild = CARDS.find((c) => c.kind === 'wildcard') as Card;
 

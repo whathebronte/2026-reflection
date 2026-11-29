@@ -27,6 +27,8 @@ export interface QuestionCard {
   kind: 'question';
   level: LevelId;
   text: string;
+  /** Always the final card of its level, never shuffled, and never skipped past. */
+  alwaysLast?: boolean;
   source: CardSource;
 }
 
@@ -45,6 +47,8 @@ export interface WildCard {
   allPlayers: boolean;
   /** Optional on-screen ritual offered with this card. */
   ritual?: 'burn';
+  /** Always the final card of its level, never shuffled, and never skipped past. */
+  alwaysLast?: boolean;
   source: CardSource;
 }
 

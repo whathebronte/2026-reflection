@@ -40,6 +40,7 @@ import { LevelId, PlayMode } from '../../models/card';
       }
     </div>
     <div class="sep"></div>
+    <button type="button" class="item" (click)="burn.emit()">Leave it behind</button>
     <button type="button" class="item" (click)="practice.emit()">Show me the gestures</button>
     <button type="button" class="item" (click)="restart.emit()">Shuffle and restart</button>
     <button type="button" class="item" (click)="share.emit()">Share with friends</button>
@@ -130,6 +131,7 @@ export class OptionsMenu {
   readonly undo = output<void>();
   readonly jump = output<LevelId>();
   readonly changeMode = output<PlayMode>();
+  readonly burn = output<void>();
   readonly practice = output<void>();
   readonly restart = output<void>();
   readonly share = output<void>();

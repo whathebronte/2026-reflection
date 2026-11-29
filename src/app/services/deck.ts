@@ -14,16 +14,21 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
 
 /**
  * Lays the deck out in play order: each level's title card followed by that level's
- * cards in random order, then a closing card.
+ * cards in random order, then a closing card. Cards marked `alwaysLast` close their level.
  */
 export function buildSequence(cards: readonly Card[], random: () => number = Math.random): Step[] {
   const steps: Step[] = [];
   for (const level of LEVEL_IDS) {
     steps.push({ kind: 'level', level });
-    for (const card of shuffle(
-      cards.filter((c) => c.level === level),
-      random,
-    )) {
+    const inLevel = cards.filter((c) => c.level === level);
+    const ordered = [
+      ...shuffle(
+        inLevel.filter((c) => !c.alwaysLast),
+        random,
+      ),
+      ...inLevel.filter((c) => c.alwaysLast),
+    ];
+    for (const card of ordered) {
       steps.push({ kind: 'card', card });
     }
   }

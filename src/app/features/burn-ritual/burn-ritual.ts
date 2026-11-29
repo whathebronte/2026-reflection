@@ -13,7 +13,7 @@ import { BurnRenderer } from '../../shared/burn/burn-renderer';
 const FONT = "'Inter Variable', Inter, system-ui, sans-serif";
 
 /**
- * "Leave it behind": type a fear on a sheet of paper and watch it burn.
+ * "Leave it behind": type something on a sheet of paper and watch it burn.
  * The words live only on this screen. They are never saved or sent, and are cleared after burning.
  */
 @Component({
@@ -28,12 +28,14 @@ const FONT = "'Inter Variable', Inter, system-ui, sans-serif";
     <canvas #fire class="fire" aria-hidden="true"></canvas>
     @if (stage() !== 'done') {
       <h2 id="burn-title">Leave it behind</h2>
-      <p>Type one fear you want to let go of. It stays on this phone and is never saved or sent.</p>
+      <p>
+        Type one thing you want to let go of. It stays on this phone and is never saved or sent.
+      </p>
       <div class="sheet" #sheet [class.hidden]="stage() === 'burning'">
         <textarea
           #words
           maxlength="160"
-          aria-label="The fear you want to leave behind"
+          aria-label="The thing you want to leave behind"
           placeholder="I'm leaving behind..."
           [value]="text()"
           (input)="text.set(words.value)"

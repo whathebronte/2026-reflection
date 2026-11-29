@@ -252,7 +252,14 @@ export class GameService {
       });
     }
     const here = this.position();
-    const target = this.sequence().findIndex((s, i) => i > here && s.kind !== 'card');
+    const seq = this.sequence();
+    let target = seq.findIndex((s, i) => i > here && s.kind !== 'card');
+    if (target < 0) return SHAKE;
+    // Never skip past a closing card such as the burn ritual: land on it first.
+    const closing = seq.findIndex(
+      (s, i) => i > here && i < target && s.kind === 'card' && !!s.card.alwaysLast,
+    );
+    if (closing >= 0) target = closing;
     if (target < 0) return SHAKE;
     return this.move('up', 'rise', () => {
       this.pushHistory();

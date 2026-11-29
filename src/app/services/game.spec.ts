@@ -88,7 +88,7 @@ describe('GameService', () => {
     expect(gesture('back').kind).toBe('shake');
   });
 
-  it('skips to the next level, then to the closing card', () => {
+  it('skips to the next level, then through the burn card to the closing card', () => {
     reachDeck();
     gesture('tap');
     gesture('skip');
@@ -96,9 +96,21 @@ describe('GameService', () => {
     expect(game.currentStep().kind).toBe('level');
     gesture('skip');
     gesture('skip');
+    expect(game.currentStep().kind).toBe('card');
+    gesture('skip');
     expect(game.currentStep().kind).toBe('end');
     expect(gesture('skip').kind).toBe('shake');
     expect(game.footer().kind).toBe('end');
+  });
+
+  it('lands on the burn card before the end when skipping through Level 3', () => {
+    reachDeck();
+    play(game.jumpToLevel(3));
+    gesture('skip');
+    const step = game.currentStep();
+    expect(step.kind === 'card' && step.card.id).toBe('l3-wild-burn');
+    gesture('skip');
+    expect(game.currentStep().kind).toBe('end');
   });
 
   it('jumps to any level from the menu and can undo the jump', () => {
