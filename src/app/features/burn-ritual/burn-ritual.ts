@@ -16,6 +16,9 @@ import { LINE_HEIGHT, NoteLayout, cleanNote, layoutNote } from '../../shared/bur
 const PAD_X = 26;
 const PAD_Y = 22;
 
+/** Shown faintly on the empty paper. */
+const PROMPT = "I'm leaving behind...";
+
 /**
  * "Leave it behind": type something on a sheet of paper and watch it burn.
  * The words live only on this screen. They are never saved or sent, and are cleared after burning.
@@ -33,9 +36,7 @@ const PAD_Y = 22;
     <canvas #fire class="fire" aria-hidden="true"></canvas>
     @if (stage() !== 'done') {
       <h2 id="burn-title">Leave it behind</h2>
-      <p>
-        Type one thing you want to let go of. It stays on this phone and is never saved or sent.
-      </p>
+      <p class="note-hint">never saved, never sent</p>
       <div class="sheet" #sheet [class.hidden]="stage() === 'burning'">
         <div class="mirror" #mirror aria-hidden="true"></div>
         <textarea
@@ -43,7 +44,7 @@ const PAD_Y = 22;
           rows="1"
           maxlength="160"
           aria-label="The thing you want to leave behind"
-          placeholder="I'm leaving behind..."
+          [placeholder]="prompt"
           [value]="text()"
           [style.font-size.px]="fontPx()"
           [style.height.px]="boxHeight()"
@@ -62,19 +63,16 @@ const PAD_Y = 22;
           Burn it
         </button>
         <button type="button" class="ghost" [disabled]="stage() === 'burning'" (click)="close()">
-          Back to the cards
+          Back
         </button>
       </div>
-      <p class="small" [class.hidden]="stage() === 'burning'">
-        Burning real paper? Do it over a sink or a fire-safe bowl.
-      </p>
     } @else {
       <div class="done">
         <h2 id="burn-title">It's gone.</h2>
         <p>Let it stay in 2026.</p>
         <div class="buttons">
           <button type="button" class="primary" (click)="again()">Burn another</button>
-          <button type="button" class="ghost" (click)="close()">Back to the cards</button>
+          <button type="button" class="ghost" (click)="close()">Back</button>
         </div>
       </div>
     }
@@ -105,6 +103,11 @@ const PAD_Y = 22;
       margin: 8px 0 0;
       font-size: 14px;
       color: #bdb0a3;
+    }
+    .note-hint {
+      margin: 6px 0 0;
+      font-size: 13px;
+      letter-spacing: 0.02em;
     }
     .fire {
       position: absolute;
@@ -202,10 +205,6 @@ const PAD_Y = 22;
       background: transparent;
       color: #f4ede4;
     }
-    .small {
-      margin-top: 14px;
-      font-size: 12px;
-    }
     .done {
       flex: 1;
       display: flex;
@@ -230,6 +229,7 @@ export class BurnRitual {
   readonly closed = output<void>();
   protected readonly stage = signal<'write' | 'burning' | 'done'>('write');
   protected readonly text = signal('');
+  protected readonly prompt = PROMPT;
   private readonly fire = viewChild.required<ElementRef<HTMLCanvasElement>>('fire');
   private readonly glFire = viewChild.required<ElementRef<HTMLCanvasElement>>('glfire');
   private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
@@ -271,7 +271,10 @@ export class BurnRitual {
     const spacing =
       parseFloat(getComputedStyle(sheet).getPropertyValue('--note-line')) || LINE_HEIGHT;
     mirror.style.fontFamily = 'var(--note-font)';
-    this.layout = layoutNote(mirror, this.text(), room, undefined, undefined, spacing);
+    // While the paper is empty, fit the prompt instead, so all of it shows.
+    const shown = this.text() || PROMPT;
+    this.layout = layoutNote(mirror, shown, room, undefined, undefined, spacing);
+    if (!this.text()) this.layout = { ...this.layout, lines: [] };
     this.fontPx.set(this.layout.fontPx);
     this.boxHeight.set(Math.round(this.layout.heightPx));
   }
