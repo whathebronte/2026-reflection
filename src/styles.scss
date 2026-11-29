@@ -43,6 +43,18 @@ app-root {
   height: 100%;
 }
 
+/* Buttons feel pressable: they sink under the finger and spring back when released. */
+button {
+  transition: transform 0.22s cubic-bezier(0.3, 1.7, 0.5, 1);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+button:not(:disabled):active {
+  transform: scale(0.94);
+  transition-duration: 0.06s;
+}
+
 /* Card motion. Kept global because the swipe directive adds these classes to the card. */
 .enter-rise {
   animation: enter-rise 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);

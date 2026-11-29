@@ -10,11 +10,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { BurnRenderer } from '../../shared/burn/burn-renderer';
+import { tick } from '../../shared/haptics';
 import { LINE_HEIGHT, NoteLayout, cleanNote, layoutNote } from '../../shared/burn/note-layout';
 
 /** Sizes of the paper's padding, in CSS pixels. */
 const PAD_X = 26;
 const PAD_Y = 22;
+
+/** How long the button flares and the paper warms before it catches fire. */
+const IGNITE_MS = 650;
 
 /** Shown faintly on the empty paper. */
 const PROMPT = 'type here';
@@ -36,7 +40,12 @@ const PROMPT = 'type here';
     <canvas #fire class="fire" aria-hidden="true"></canvas>
     @if (stage() !== 'done') {
       <h2 id="burn-title">I'm leaving behind…</h2>
-      <div class="sheet" #sheet [class.hidden]="stage() === 'burning'">
+      <div
+        class="sheet"
+        #sheet
+        [class.hidden]="stage() === 'burning'"
+        [class.warming]="stage() === 'igniting'"
+      >
         <div class="mirror" #mirror aria-hidden="true"></div>
         <textarea
           #words
@@ -49,22 +58,31 @@ const PROMPT = 'type here';
           [style.height.px]="boxHeight()"
           (input)="onInput(words.value)"
           (keydown.enter)="$event.preventDefault()"
-          [disabled]="stage() === 'burning'"
+          [disabled]="stage() !== 'write'"
         ></textarea>
       </div>
-      <p class="privacy" [class.hidden]="stage() === 'burning'">
+      <p
+        class="privacy"
+        [class.hidden]="stage() === 'burning'"
+        [class.fading]="stage() === 'igniting'"
+      >
         100% private. nothing is saved or sent.
       </p>
-      <div class="buttons" [class.hidden]="stage() === 'burning'">
+      <div
+        class="buttons"
+        [class.hidden]="stage() === 'burning'"
+        [class.fading]="stage() === 'igniting'"
+      >
         <button
           type="button"
           class="primary"
-          [disabled]="!text().trim() || stage() === 'burning'"
+          [class.lit]="stage() === 'igniting'"
+          [disabled]="!text().trim() || stage() !== 'write'"
           (click)="burn()"
         >
           Burn it
         </button>
-        <button type="button" class="ghost" [disabled]="stage() === 'burning'" (click)="close()">
+        <button type="button" class="ghost" [disabled]="stage() !== 'write'" (click)="close()">
           Back
         </button>
       </div>
@@ -134,6 +152,77 @@ const PROMPT = 'type here';
     }
     .hidden {
       visibility: hidden;
+    }
+    .fading {
+      opacity: 0;
+      transition: opacity 0.35s ease-out;
+    }
+    /* Pressing "Burn it": the paper warms from its bottom edge and gives a small shiver. */
+    .sheet.warming {
+      animation: shiver 0.65s ease-in both;
+    }
+    .sheet.warming::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+        to top,
+        rgba(255, 120, 30, 0.7),
+        rgba(255, 170, 70, 0.18) 42%,
+        transparent 70%
+      );
+      animation: warm 0.65s ease-in both;
+    }
+    @keyframes warm {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    @keyframes shiver {
+      0% {
+        transform: none;
+        box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.7);
+      }
+      30% {
+        transform: translate(-1px, 0) rotate(-0.25deg);
+      }
+      55% {
+        transform: translate(1.5px, -1px) rotate(0.3deg);
+      }
+      80% {
+        transform: translate(-1.5px, 0) rotate(-0.35deg);
+        box-shadow: 0 10px 46px -6px rgba(255, 110, 30, 0.75);
+      }
+      100% {
+        transform: scale(1.012);
+        box-shadow: 0 6px 60px 0 rgba(255, 120, 30, 0.9);
+      }
+    }
+    /* The pressed button flares like a struck match, and a ring of heat spreads from it. */
+    .primary.lit:disabled {
+      opacity: 1;
+    }
+    .primary.lit {
+      animation: flare 0.65s ease-out both;
+    }
+    @keyframes flare {
+      0% {
+        background: #ff6a2b;
+        box-shadow: 0 0 0 0 rgba(255, 150, 60, 0.85);
+      }
+      60% {
+        background: #ff3d1a;
+        box-shadow: 0 0 0 22px rgba(255, 150, 60, 0);
+      }
+      100% {
+        background: #ff3d1a;
+        box-shadow: 0 0 0 30px rgba(255, 150, 60, 0);
+      }
     }
     /* The note's handwriting. Set once here so the typing box, the measuring copy and the
        burning paper all use the same font. */
@@ -229,7 +318,7 @@ const PROMPT = 'type here';
 })
 export class BurnRitual {
   readonly closed = output<void>();
-  protected readonly stage = signal<'write' | 'burning' | 'done'>('write');
+  protected readonly stage = signal<'write' | 'igniting' | 'burning' | 'done'>('write');
   protected readonly text = signal('');
   protected readonly prompt = PROMPT;
   private readonly fire = viewChild.required<ElementRef<HTMLCanvasElement>>('fire');
@@ -291,8 +380,14 @@ export class BurnRitual {
     const font = getComputedStyle(this.words()!.nativeElement).fontFamily;
     const area = this.host.getBoundingClientRect();
     const paper = sheet.getBoundingClientRect();
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The press lights the paper: the button flares, the paper warms and shivers, the
+    // other controls fade. Then the fire takes hold.
+    this.stage.set('igniting');
+    tick(30);
+    if (!reduced) await new Promise((r) => setTimeout(r, IGNITE_MS));
     this.stage.set('burning');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reduced) {
       await new Promise((r) => setTimeout(r, 400));
     } else {
       await document.fonts?.load(`${note?.fontPx ?? 32}px ${font}`, words).catch(() => undefined);
@@ -318,7 +413,7 @@ export class BurnRitual {
   }
 
   protected close(): void {
-    if (this.stage() === 'burning') return;
+    if (this.stage() === 'burning' || this.stage() === 'igniting') return;
     this.renderer.cancel();
     this.text.set('');
     this.closed.emit();

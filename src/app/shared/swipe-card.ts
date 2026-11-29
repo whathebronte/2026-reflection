@@ -59,7 +59,9 @@ export class SwipeCard {
     if (this.locked() || (e.target as Element | null)?.closest('button')) return;
     this.drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false };
     this.el.setPointerCapture?.(e.pointerId);
-    this.el.style.transition = 'none';
+    // The card dips slightly under the finger, like pressing a real card.
+    this.el.style.transition = 'transform 0.08s ease-out';
+    this.el.style.transform = 'scale(0.985)';
   }
 
   protected onMove(e: PointerEvent): void {
@@ -69,6 +71,7 @@ export class SwipeCard {
     d.dy = e.clientY - d.y;
     if (Math.hypot(d.dx, d.dy) > 7) d.moved = true;
     if (!d.moved) return;
+    this.el.style.transition = 'none';
     this.el.style.transform = `translate(${d.dx}px, ${Math.min(d.dy, 40)}px) rotate(${d.dx * 0.05}deg)`;
     this.dragIntent.emit(gestureFromDrag(d.dx, d.dy, HINT_DISTANCE));
   }
