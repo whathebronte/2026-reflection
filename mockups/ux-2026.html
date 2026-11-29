@@ -3,13 +3,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: a small card game passed around friends
-   IDEA the physical red card deck you hold in your hand
-   PICTURE the live prototype inside a phone, cards you can actually swipe
-   COLOUR warm stone ground, card red #C8231B, paper white wildcards, ember orange for the ritual
-   TYPE Inter throughout, bold on the cards like the 2025 version
-   LAYOUT laptop: phone left, notes right; phone: phone first, notes below */
-:root{color-scheme:light dark;--page:light-dark(#f6f3ef,#0f0d0c);--bg:light-dark(#ebe6df,#191513);--ink:light-dark(#1f1b18,#f2ede7);--muted:light-dark(#6b635c,#a79e96);--line:light-dark(rgba(31,27,24,.14),rgba(242,237,231,.16));--panel:light-dark(#ffffff,#221d1a);--red:#C8231B;--red2:#a51b14;--paper:#fbf6ec}
+/* VOICE occasion, quiet and intimate: a conversation card game passed between friends
+   IDEA one printed card held in the hand, with nothing else competing for attention
+   PICTURE the live prototype in a phone: a big red card on a clean ground
+   COLOUR near-white ground, one saturated red, paper white for wildcards, ember orange only for the ritual
+   TYPE Inter, heavy and tight on the cards like the 2025 version
+   LAYOUT laptop: phone left, notes right; phone: phone first. Inside the phone: card centred, one quiet line of guidance under it */
+:root{color-scheme:light dark;--page:light-dark(#efedea,#0c0b0b);--bg:light-dark(#f8f7f5,#131111);--ink:light-dark(#1a1716,#f3efea);--muted:light-dark(#8a827c,#8f8781);--line:light-dark(rgba(26,23,22,.1),rgba(243,239,234,.12));--panel:light-dark(#ffffff,#1e1b1a);--red:#D2261D;--paper:#fffbf5}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -17,52 +17,57 @@
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 .band{padding-block:clamp(16px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;max-width:1120px;margin:0 auto}
-.phone{position:relative;height:min(800px,calc(100svh - 48px));min-height:620px;aspect-ratio:390/800;max-width:100%;border-radius:46px;border:10px solid light-dark(#1d1a18,#332c28);background:var(--bg);overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start;max-width:1120px;margin:0 auto}
+.phone{position:relative;height:min(800px,calc(100svh - 48px));min-height:620px;aspect-ratio:390/800;max-width:100%;border-radius:46px;border:10px solid light-dark(#1d1a18,#2a2522);background:var(--bg);overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.4)}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column}
-.top{display:flex;justify-content:space-between;align-items:center;padding:20px 18px 0}
-.mark{font:800 15px/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--red)}
-.pill{display:flex;align-items:center;justify-content:center;width:44px;height:30px;border-radius:999px;border:1px solid var(--line);background:transparent}
-.pill:hover,.pill[aria-expanded=true]{background:var(--panel)}
+.top{display:flex;justify-content:flex-end;padding:22px 20px 0;min-height:56px}
+.pill{display:flex;align-items:center;justify-content:center;width:42px;height:28px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);transition:background .2s,color .2s}
+.pill:hover,.pill[aria-expanded=true]{background:var(--panel);color:var(--ink)}
+.pill.pulse{animation:pulse 1.6s infinite;color:var(--ink)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(210,38,29,.35)}60%{box-shadow:0 0 0 9px rgba(210,38,29,0)}}
 .stage{flex:1;position:relative;display:grid;place-items:center;container-type:size}
-.deck{position:relative;width:min(80cqw,57cqh);aspect-ratio:3/4;perspective:1200px}
-.ghost{position:absolute;inset:0;border-radius:20px;background:var(--red2);transition:opacity .3s}
-.g1{transform:translateY(9px) scale(.955);opacity:.75}
-.g2{transform:translateY(18px) scale(.91);opacity:.45}
-.card{position:absolute;inset:0;border-radius:20px;background:var(--red);color:#fff;box-shadow:0 18px 34px -16px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 26px;text-align:center;outline:none}
+.deck{position:relative;width:min(84cqw,62cqh);aspect-ratio:5/7;perspective:1400px}
+.under{position:absolute;inset:0;border-radius:18px;background:var(--red);opacity:.22;transform:translateY(8px) scale(.965);transition:opacity .3s}
+.card{position:absolute;inset:0;border-radius:18px;background:var(--red);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12),0 18px 40px -22px rgba(120,10,5,.6);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:grid;grid-template-rows:auto 1fr auto;padding:22px 24px 20px;outline:none}
 .card:focus-visible{box-shadow:0 0 0 3px var(--ink)}
-.card.wild{background:var(--paper);color:var(--red)}
-.q{font:700 clamp(21px,7cqw,30px)/1.3 Inter,sans-serif;letter-spacing:-.01em}
-.title{font:900 clamp(40px,14cqw,60px)/.95 Inter,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
-.kick{margin:0 0 10px;font-size:13px;font-weight:600;opacity:.85}
-.lname{font:800 clamp(28px,9.5cqw,38px)/1.05 Inter,sans-serif;letter-spacing:-.02em}
-.ldesc{margin:12px 0 0;font-size:14px;line-height:1.45;opacity:.9}
-.hint{position:absolute;bottom:26px;left:0;right:0;margin:0;font-size:12px;font-weight:600;opacity:.75}
-.ask{margin:22px 0 12px;font-size:15px;font-weight:600}
-.choices{display:grid;gap:8px;width:100%;max-width:230px}
-.choice{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;padding:10px 14px;font-weight:600;font-size:15px}
-.choice:hover{background:rgba(255,255,255,.24)}
-.choice.solid{background:#fff;color:var(--red);margin-top:20px;width:auto;padding:10px 22px}
-.choice:focus-visible,.burnbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.how{margin:0;padding:0;list-style:none;display:grid;gap:10px;text-align:left;font:600 16px/1.35 Inter,sans-serif}
-.how li{padding-left:18px;position:relative}
-.how li::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.8)}
-.burnbtn{margin-top:20px;border:0;border-radius:999px;background:var(--red);color:#fff;padding:9px 16px;font-weight:600;font-size:14px}
-.status{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:62px;padding:0 0 24px;font-size:13px;color:var(--muted)}
-.dots{display:flex;gap:6px}
-.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
-.dots i.on{background:var(--red);width:18px;border-radius:3px}
-.dlabel{position:absolute;top:calc(50% - min(40cqw,28.5cqh) * 4 / 3 - 4px);left:0;right:0;text-align:center;font-size:13px;font-weight:600;color:var(--muted);opacity:0;transition:opacity .15s;pointer-events:none}
+.card.wild{background:var(--paper);color:var(--red);box-shadow:0 1px 2px rgba(0,0,0,.1),0 18px 40px -22px rgba(0,0,0,.35)}
+.chead{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:600;opacity:.78;min-height:16px}
+.cbody{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.cfoot{text-align:center;font-size:11px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;opacity:.55}
+.q{margin:0;font:700 clamp(21px,6.6cqw,28px)/1.25 Inter,sans-serif;letter-spacing:-.018em;text-wrap:balance;max-width:16ch}
+.title{margin:0;font:900 clamp(46px,16cqw,68px)/.9 Inter,sans-serif;letter-spacing:-.04em;text-transform:uppercase}
+.lname{margin:0;font:800 clamp(30px,10cqw,40px)/1.02 Inter,sans-serif;letter-spacing:-.03em;text-wrap:balance}
+.ldesc{margin:0;font-size:15px;line-height:1.45;opacity:.88;max-width:22ch;text-wrap:balance}
+.lead{margin:0;font:700 clamp(19px,5.8cqw,23px)/1.3 Inter,sans-serif;letter-spacing:-.015em;text-wrap:balance;max-width:17ch}
+.burnbtn{border:0;border-radius:999px;background:var(--red);color:#fff;padding:9px 16px;font-weight:600;font-size:14px}
+.burnbtn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.foot{position:relative;min-height:128px;padding:6px 24px 30px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;text-align:center}
+.ask{margin:0;font-size:14px;color:var(--muted);font-weight:500}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:330px}
+.mode{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 6px;font-size:14px;font-weight:600;transition:border-color .2s,transform .2s}
+.mode:hover{border-color:var(--red)}
+.mode:active{transform:scale(.97)}
+.mode:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mode small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+.tip{margin:0;font-size:15px;font-weight:500;max-width:28ch}
+.tipmeta{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--muted)}
+.tipmeta button{background:none;border:0;padding:2px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.tipmeta button.go{color:var(--red);font-weight:600;text-decoration:none}
+.bars{display:grid;grid-template-columns:repeat(3,44px);gap:6px}
+.bars i{height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.bars i b{position:absolute;inset:0;right:auto;background:var(--red);border-radius:2px;transition:width .3s}
+.prog{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dlabel{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:13px;font-weight:600;color:var(--muted);opacity:0;transition:opacity .15s;pointer-events:none}
 .dlabel.on{opacity:1}
-.in-rise{animation:rise .3s ease-out}
-.in-left{animation:fromLeft .32s cubic-bezier(.2,.9,.3,1)}
+.in-rise{animation:rise .32s cubic-bezier(.2,.8,.3,1)}
+.in-left{animation:fromLeft .34s cubic-bezier(.2,.9,.3,1)}
 .in-flip{animation:flipIn .2s ease-out}
 .shake{animation:shake .35s}
-@keyframes rise{from{transform:translateY(10px) scale(.95);opacity:.3}}
-@keyframes fromLeft{from{transform:translateX(-130%) rotate(-14deg)}}
+@keyframes rise{from{transform:translateY(14px) scale(.965);opacity:.2}}
+@keyframes fromLeft{from{transform:translateX(-130%) rotate(-12deg)}}
 @keyframes flipIn{from{transform:rotateY(-90deg)}}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
-.touch{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 7px rgba(255,255,255,.3),0 6px 16px rgba(0,0,0,.3);pointer-events:none;z-index:12;opacity:0}
+.touch{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.25);pointer-events:none;z-index:12;opacity:0}
 .touch.tap{animation:tap 1.4s infinite}
 .touch.left{animation:sl 1.7s infinite}
 .touch.right{animation:sr 1.7s infinite}
@@ -71,14 +76,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes sl{0%{opacity:0;transform:translateX(50px)}15%{opacity:1;transform:translateX(50px)}75%{opacity:1;transform:translateX(-80px)}100%{opacity:0;transform:translateX(-90px)}}
 @keyframes sr{0%{opacity:0;transform:translateX(-50px)}15%{opacity:1;transform:translateX(-50px)}75%{opacity:1;transform:translateX(80px)}100%{opacity:0;transform:translateX(90px)}}
 @keyframes su{0%{opacity:0;transform:translateY(60px)}15%{opacity:1;transform:translateY(60px)}75%{opacity:1;transform:translateY(-90px)}100%{opacity:0;transform:translateY(-100px)}}
-.coach{position:absolute;left:14px;right:14px;bottom:78px;z-index:15;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
-.coach.atop{top:58px;bottom:auto}
-.coach.atop::after{content:"";position:absolute;top:-7px;right:24px;width:14px;height:14px;background:var(--ink);transform:rotate(45deg)}
-.coach .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.coach .step{font-size:12px;opacity:.7}
-.coach button{background:none;border:0;padding:4px 2px;font-size:13px;font-weight:600;color:inherit}
-.coach button.go{background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px}
-.menu{position:absolute;top:58px;right:14px;width:236px;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 20px 40px -18px rgba(0,0,0,.45);font-size:14px}
+.menu{position:absolute;top:56px;right:16px;width:240px;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 24px 48px -20px rgba(0,0,0,.4);font-size:14px}
 .mi{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
 .mi:hover{background:var(--bg)}
 .mi:disabled{opacity:.4;cursor:default;background:none}
@@ -87,8 +85,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 10px;font-size:13px}
 .chip.on{background:var(--red);border-color:var(--red);color:#fff}
 .sep{height:1px;background:var(--line);margin:4px 6px}
-.toast{position:absolute;left:16px;right:16px;bottom:90px;z-index:25;text-align:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;overflow-wrap:anywhere}
-.burn{position:absolute;inset:0;z-index:30;background:#140f0d;color:#f4ede4;display:flex;flex-direction:column;align-items:center;padding:60px 22px 26px;text-align:center}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;z-index:25;text-align:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;overflow-wrap:anywhere}
+.burn{position:absolute;inset:0;z-index:30;background:#140f0d;color:#f4ede4;display:flex;flex-direction:column;align-items:center;padding:64px 22px 26px;text-align:center}
 .burn h2{margin:0;font:800 28px/1.1 Inter,sans-serif;letter-spacing:-.02em}
 .burn p{margin:8px 0 0;font-size:14px;color:#bdb0a3;max-width:290px}
 .sheet{position:relative;width:86%;flex:1;max-height:330px;margin:20px 0 18px;background:var(--paper) repeating-linear-gradient(transparent 0 31px,rgba(60,90,160,.18) 31px 32px);background-position:0 6px;border-radius:3px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7)}
@@ -108,15 +106,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .jump button:hover{border-color:var(--red)}
 .notes h2{font-size:20px;margin:0 0 10px;letter-spacing:-.01em}
 .changes{margin:0 0 28px;padding:0;list-style:none;display:grid;gap:12px}
-.changes li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.changes li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
 .changes b{font-weight:600}
-.gest{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;margin-bottom:28px}
-.gest div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
-.gest b{display:block;font-size:15px}
 .small{font-size:13px;color:var(--muted)}
 @media(max-width:780px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto;height:min(760px,calc(100svh - 32px));width:min(400px,100%);aspect-ratio:auto}}
 @media(max-width:560px){.changes li{grid-template-columns:minmax(0,1fr);gap:2px}}
-@media(prefers-reduced-motion:reduce){.card,.in-rise,.in-left,.in-flip,.shake{animation:none!important;transition:none!important}.touch{animation:none!important;opacity:.85}}
+@media(prefers-reduced-motion:reduce){.card,.in-rise,.in-left,.in-flip,.shake,.pill.pulse{animation:none!important;transition:none!important}.touch{animation:none!important;opacity:.85}}
 </style>
 
 <div class="band">
@@ -124,21 +119,18 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="phone" id="phone">
     <div class="screen">
       <div class="top">
-        <span class="mark">Reflect 2026</span>
-        <button class="pill" id="pill" aria-label="Options" aria-expanded="false" aria-controls="menu"><svg width="18" height="4" viewBox="0 0 18 4" aria-hidden="true"><circle cx="2" cy="2" r="2" fill="currentColor"/><circle cx="9" cy="2" r="2" fill="currentColor"/><circle cx="16" cy="2" r="2" fill="currentColor"/></svg></button>
+        <button class="pill" id="pill" aria-label="Options" aria-expanded="false" aria-controls="menu"><svg width="16" height="4" viewBox="0 0 16 4" aria-hidden="true"><circle cx="2" cy="2" r="1.8" fill="currentColor"/><circle cx="8" cy="2" r="1.8" fill="currentColor"/><circle cx="14" cy="2" r="1.8" fill="currentColor"/></svg></button>
       </div>
       <div class="stage" id="stage">
         <div class="dlabel" id="dlabel"></div>
         <div class="deck">
-          <div class="ghost g2" id="g2"></div>
-          <div class="ghost g1" id="g1"></div>
+          <div class="under" id="under"></div>
           <div class="card" id="card" tabindex="0" aria-live="polite"></div>
           <div class="touch" id="touch"></div>
         </div>
       </div>
-      <div class="status" id="status"></div>
+      <div class="foot" id="foot"></div>
     </div>
-    <div class="coach" id="coach" hidden></div>
     <div class="menu" id="menu" hidden>
       <button class="mi" data-act="undo">Undo last card</button>
       <div class="sep"></div>
@@ -171,7 +163,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <h1>Reflection 2026, the new flow</h1>
     <p class="lede">A working mock. Play it in the phone: pick who's playing, follow the quick tutorial, then swipe through the cards. On a laptop, drag with the mouse or use the arrow keys.</p>
     <div class="jump">
-      <button data-jump="start">1. Start card</button>
+      <button data-jump="start">1. Start</button>
       <button data-jump="tour">2. Gesture tutorial</button>
       <button data-jump="card">3. A question</button>
       <button data-jump="wild">4. A wildcard</button>
@@ -180,24 +172,23 @@ button{font:inherit;color:inherit;cursor:pointer}
       <button data-jump="burn">7. Burn ritual</button>
       <button data-jump="end">8. The end</button>
     </div>
-    <h2>Gestures</h2>
-    <div class="gest">
-      <div><b>Tap or swipe left</b>Next card</div>
-      <div><b>Swipe right</b>Undo, bring the last card back</div>
-      <div><b>Swipe up</b>Skip to the next level</div>
-      <div><b>⋯ top right</b>Everything else</div>
-    </div>
-    <h2>What changes from 2025</h2>
+    <h2>What changed in this polish</h2>
     <ul class="changes">
-      <li><b>Start</b><span>The first card asks who's playing: just me, the two of us, or a group. Wildcards reword themselves to fit.</span></li>
-      <li><b>Tutorial</b><span>About 20 seconds, on the real cards. It teaches each gesture by having you do it once. Skippable, and replayable from the menu.</span></li>
-      <li><b>Levels</b><span>Three piles like your physical deck: Reflection, Connection, The Next Chapter. Each opens with its title card. When a pile runs out, the next level's card appears.</span></li>
-      <li><b>Wildcards</b><span>Paper white instead of red so they stand out, with a note when everyone plays.</span></li>
-      <li><b>Burn ritual</b><span>On the Level 3 wildcard: type a fear on paper and watch it burn. Nothing is stored.</span></li>
-      <li><b>⋯ menu</b><span>Undo, jump to a level, change players, replay the tutorial, restart, and copy a share link.</span></li>
-      <li><b>Look</b><span>Same red card, bold type and layout as 2025. A small stack behind the card shows how much of the deck is left.</span></li>
+      <li><b>One thing at a time</b><span>Each card now holds a single idea. Choices, tips and progress moved off the card into one quiet line beneath it.</span></li>
+      <li><b>Start</b><span>The opening card is only the title. "Who's playing?" sits under it as three simple buttons, so nothing is squeezed.</span></li>
+      <li><b>Card anatomy</b><span>Like a printed card: a small label at the top (level or wildcard), the question in the middle, the deck name at the bottom. Taller 5:7 proportions.</span></li>
+      <li><b>Type</b><span>Same heavy Inter as 2025, set tighter and balanced so questions break into even lines.</span></li>
+      <li><b>Less chrome</b><span>No logo bar, no dark tutorial boxes, no thick card stack. Just the ⋯ button, which pulses once during the tutorial.</span></li>
+      <li><b>Progress</b><span>Three thin bars, one per level, filling as you go.</span></li>
     </ul>
-    <p class="small">The share link in this mock is a sample address. The real one depends on where it's hosted.</p>
+    <h2>Gestures</h2>
+    <ul class="changes">
+      <li><b>Tap, swipe left</b><span>Next card</span></li>
+      <li><b>Swipe right</b><span>Undo, bring the last card back</span></li>
+      <li><b>Swipe up</b><span>Skip to the next level</span></li>
+      <li><b>⋯ top right</b><span>Undo, levels, players, tutorial, restart, share</span></li>
+    </ul>
+    <p class="small">The share link in this mock is a sample address.</p>
   </div>
 </div>
 </div>
@@ -237,58 +228,60 @@ const C=[
 {id:'l3-fear',level:3,text:'What did fear stop you from doing this year, and will you do it next year?'}
 ];
 const LV={1:{name:'Reflection',desc:'Look back at the year: the highlights, the joys, the wins.'},2:{name:'Connection',desc:'Go a little deeper: the people, the lessons, the vulnerable bits.'},3:{name:'The Next Chapter',desc:'Look ahead: what you carry forward and what you leave behind.'}};
-const MODES={solo:'Just me',partner:'The two of us',group:'A group'};
-const HOW={solo:['Find a quiet spot. A journal helps.','Take your time with each card.','Wildcards are small rituals to do on your own.'],partner:['Take turns reading a card to each other.','You both answer, then swap.','Wildcards are things to do together.'],group:['Pass the phone around the circle.','Read the card out loud and answer first. Anyone can jump in.','Wildcards are actions. Some are for everyone.']};
-const COACH={1:['Tap the card to flip it.','tap'],2:['Swipe left for the next card. Tapping works too.','left'],3:['Swipe right to bring the last card back.','right'],4:['Swipe up to skip ahead to the next level.','up'],5:['Everything else lives here: levels, restart and a link to share.','']};
-const SHARE='https://reflect.danielpalma.com';
+const MODES={solo:['Just me','Solo'],partner:['Two of us','Partner'],group:['A group','3 or more']};
+const HOW={solo:'Find a quiet spot. Read each card and take your time with it.',partner:'Take turns reading a card to each other. You both answer, then swap.',group:'Pass the phone around. Read the card out loud and answer first. Anyone can jump in.'};
+const COACH={1:['Tap the card to flip it.','tap'],2:['Swipe left for the next card. Tapping works too.','left'],3:['Swipe right to bring the last card back.','right'],4:['Swipe up to skip ahead to the next level.','up'],5:['Levels, restart and sharing live in ⋯ up top.','']};
+const SHARE='https://danielpalma.com/2026-reflection';
 const S={screen:'welcome',mode:'group',seq:[],pos:0,hist:[],coach:0};
 const $=s=>document.querySelector(s);
-const card=$('#card'),coach=$('#coach'),touch=$('#touch'),menu=$('#menu'),pill=$('#pill');
+const card=$('#card'),foot=$('#foot'),touch=$('#touch'),menu=$('#menu'),pill=$('#pill');
 let busy=false,drag=null;
 
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function build(){S.seq=[];for(const l of [1,2,3]){S.seq.push({t:'level',l});shuffle(C.filter(c=>c.level===l)).forEach(c=>S.seq.push({t:'card',c}))}S.seq.push({t:'end'});S.pos=0;S.hist=[]}
-const txt=c=>!c.wild?c.text:S.mode==='solo'?c.solo:S.mode==='partner'?c.partner:c.text;
+const txt=c=>!c.wild?c.text:S.mode==='solo'?c.solo:S.mode==='partner'?c.partner:c.text.replace(/^Everyone: /,'');
 const cur=()=>S.seq[S.pos];
 const levelOf=it=>it.t==='level'?it.l:it.t==='card'?it.c.level:3;
 const idxOf=fn=>S.seq.findIndex(fn);
+const mark='<div class="cfoot">Reflect 2026</div>';
+const head=(a,b='')=>`<div class="chead"><span>${a}</span><span>${b}</span></div>`;
 
 function render(anim){
   card.className='card';card.style.transition='none';card.style.transform='';card.style.opacity='';
   let h='';
-  if(S.screen==='welcome'){h=`<div class="title">Reflect<br>2026</div><p class="ask">Who's playing?</p><div class="choices">${Object.entries(MODES).map(([k,v])=>`<button class="choice" data-mode="${k}">${v}</button>`).join('')}</div>`}
-  else if(S.screen==='howto'){h=`<p class="kick">How it works</p><ul class="how">${HOW[S.mode].map(x=>`<li>${x}</li>`).join('')}<li>Three levels. Start light, go deeper when ready. You can always pass.</li></ul><p class="hint">Tap to start</p>`}
+  if(S.screen==='welcome')h=head('')+`<div class="cbody"><p class="title">Reflect<br>2026</p></div><div class="cfoot">30 cards, 3 levels</div>`;
+  else if(S.screen==='howto')h=head('How to play',MODES[S.mode][0])+`<div class="cbody"><p class="lead">${HOW[S.mode]}</p><p class="ldesc">Three levels. Start light, go deeper when you're ready. You can always pass.</p></div>`+mark;
   else{const it=cur();
-    if(it.t==='level'){const L=LV[it.l];h=`<p class="kick">Level ${it.l}</p><div class="lname">${L.name}</div><p class="ldesc">${L.desc}</p><p class="hint">Tap to flip</p>`}
-    else if(it.t==='card'){const c=it.c;if(c.wild){card.classList.add('wild');h=`<p class="kick">Wildcard${c.all&&S.mode!=='solo'?'<br>everyone plays':''}</p><div class="q">${txt(c)}</div>${c.burn?'<button class="burnbtn" id="burnbtn">Burn it on screen</button>':''}`}else h=`<div class="q">${txt(c)}</div>`}
-    else h=`<div class="lname">That's a wrap<br>on 2026</div><p class="ldesc">Thanks for reflecting. Same time next year?</p><button class="choice solid" id="again">Play again</button>`}
+    if(it.t==='level'){const L=LV[it.l];h=head(`Level ${it.l} of 3`)+`<div class="cbody"><p class="lname">${L.name}</p><p class="ldesc">${L.desc}</p></div>`+mark}
+    else if(it.t==='card'){const c=it.c;
+      if(c.wild){card.classList.add('wild');h=head('Wildcard',c.all&&S.mode!=='solo'?'Everyone plays':'')+`<div class="cbody"><p class="q">${txt(c)}</p>${c.burn?'<button class="burnbtn" id="burnbtn">Burn it on screen</button>':''}</div>`+mark}
+      else h=head(LV[c.level].name)+`<div class="cbody"><p class="q">${txt(c)}</p></div>`+mark}
+    else h=head('')+`<div class="cbody"><p class="lname">That's a wrap on 2026.</p><p class="ldesc">Thanks for reflecting. Same time next year?</p></div>`+mark}
   card.innerHTML=h;void card.offsetWidth;if(anim)card.classList.add(anim);
-  status();coachUI();
+  footer();
 }
-function status(){
-  const st=$('#status');let rem=2;
-  if(S.screen!=='game'){st.innerHTML='';}
-  else{const it=cur(),l=levelOf(it),t=idxOf(x=>x.t==='level'&&x.l===l),n=S.seq.filter(x=>x.t==='card'&&x.c.level===l).length;
-    const line=it.t==='level'?`Level ${l} of 3`:it.t==='card'?`${LV[l].name}, ${S.pos-t} of ${n}`:'All three levels done';
-    st.innerHTML=`<div class="dots">${[1,2,3].map(k=>`<i class="${k===l&&it.t!=='end'?'on':''}"></i>`).join('')}</div><span>${line}</span>`;
-    rem=S.seq.length-1-S.pos}
-  $('#g1').style.opacity=rem>=1?'':'0';$('#g2').style.opacity=rem>=2?'':'0';
-}
-function coachUI(){
-  const s=S.screen==='game'?S.coach:0;touch.className='touch';
-  if(!(s>=1&&s<=5)){coach.hidden=true;return}
-  const [msg,g]=COACH[s];if(g)touch.classList.add(g);
-  coach.hidden=false;coach.className='coach'+(s===5?' atop':'');
-  coach.innerHTML=`<div>${msg}</div><div class="row"><span class="step">${s} of 5</span><span>${s<5?'<button data-c="skip">Skip tutorial</button>':''}${s>=4?`<button class="go" data-c="ok">${s===5?'Done':'Got it'}</button>`:''}</span></div>`;
+function footer(){
+  touch.className='touch';pill.classList.remove('pulse');
+  $('#under').style.opacity=S.screen==='game'&&cur().t==='end'?'0':'';
+  if(S.screen==='welcome'){foot.innerHTML=`<p class="ask">Who's playing?</p><div class="modes">${Object.entries(MODES).map(([k,[a,b]])=>`<button class="mode" data-mode="${k}">${a}<small>${b}</small></button>`).join('')}</div>`;return}
+  if(S.screen==='howto'){foot.innerHTML=`<p class="tip">Tap the card to start.</p>`;touch.classList.add('tap');return}
+  const s=S.coach;
+  if(s>=1&&s<=5){const [msg,g]=COACH[s];if(g)touch.classList.add(g);if(s===5)pill.classList.add('pulse');
+    foot.innerHTML=`<p class="tip">${msg}</p><div class="tipmeta"><span>${s} of 5</span>${s<5?'<button data-c="skip">Skip</button>':''}${s>=4?`<button class="go" data-c="ok">${s===5?'Done':'Got it'}</button>`:''}</div>`;return}
+  const it=cur();if(it.t==='end'){foot.innerHTML=`<button class="mode" id="again" style="padding:12px 22px">Play again</button>`;return}
+  const l=levelOf(it),t=idxOf(x=>x.t==='level'&&x.l===l),n=S.seq.filter(x=>x.t==='card'&&x.c.level===l).length,i=it.t==='level'?0:S.pos-t;
+  const fill=k=>k<l?100:k>l?0:Math.round(i/n*100);
+  foot.innerHTML=`<div class="bars">${[1,2,3].map(k=>`<i><b style="width:${fill(k)}%"></b></i>`).join('')}</div><span class="prog">${it.t==='level'?'Tap to flip':`${i} of ${n}`}</span>`;
 }
 function coachDone(n){if(S.coach===n){S.coach=n+1;if(S.coach>5)S.coach=-1}}
 
-function fly(d,then){busy=true;const m={left:'translate(-135%,-4%) rotate(-16deg)',right:'translate(135%,-4%) rotate(16deg)',up:'translate(0,-140%)'};
+function fly(d,then){busy=true;const m={left:'translate(-135%,-4%) rotate(-14deg)',right:'translate(135%,-4%) rotate(14deg)',up:'translate(0,-145%)'};
   card.style.transition='transform .26s ease-in,opacity .26s ease-in';card.style.transform=m[d];card.style.opacity='0';
   setTimeout(()=>{busy=false;then()},240)}
 function flip(then){busy=true;card.style.transition='transform .17s ease-in';card.style.transform='rotateY(90deg)';setTimeout(()=>{busy=false;then();render('in-flip')},170)}
 function snap(){card.style.transition='transform .32s cubic-bezier(.2,1.5,.4,1)';card.style.transform=''}
 function shake(){snap();card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
+function pickMode(m){S.mode=m;fly('left',()=>{S.screen='howto';render('in-rise')})}
 
 function go(dir){
   if(busy)return;closeMenu();
@@ -311,25 +304,24 @@ card.addEventListener('pointermove',e=>{if(!drag)return;drag.dx=e.clientX-drag.x
   card.style.transform=`translate(${drag.dx}px,${Math.min(drag.dy,40)}px) rotate(${drag.dx*.05}deg)`;label(S.screen==='welcome'?'':intent(drag,40))});
 card.addEventListener('pointerup',()=>{if(!drag)return;const k=drag;drag=null;label('');if(!k.m){go('tap');return}const i=intent(k,75);if(i)go(i);else snap()});
 card.addEventListener('pointercancel',()=>{drag=null;label('');snap()});
-card.addEventListener('click',e=>{
-  const b=e.target.closest('[data-mode]');if(b){S.mode=b.dataset.mode;fly('left',()=>{S.screen='howto';render('in-rise')});return}
-  if(e.target.closest('#burnbtn')){openBurn();return}
-  if(e.target.closest('#again')){build();S.screen='welcome';render('in-rise')}
+card.addEventListener('click',e=>{if(e.target.closest('#burnbtn'))openBurn()});
+foot.addEventListener('click',e=>{
+  const m=e.target.closest('[data-mode]');if(m){pickMode(m.dataset.mode);return}
+  if(e.target.closest('#again')){build();S.screen='welcome';render('in-rise');return}
+  const c=e.target.closest('[data-c]');if(c){if(c.dataset.c==='skip')S.coach=-1;else S.coach=S.coach===4?5:-1;footer()}
 });
 document.addEventListener('keydown',e=>{if(!$('#burn').hidden||e.target.closest('button,textarea'))return;
   const k={ArrowLeft:'next',ArrowRight:'back',ArrowUp:'skip',Enter:'tap',' ':'tap'}[e.key];if(k&&(document.activeElement===card||document.activeElement===document.body)){e.preventDefault();go(k)}});
-coach.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;
-  if(b.dataset.c==='skip')S.coach=-1;else{S.coach=S.coach===4?5:-1}coachUI()});
 
 function chips(){
   const l=S.screen==='game'?levelOf(cur()):0;
   $('#lvchips').innerHTML=[1,2,3].map(k=>`<button class="chip${k===l?' on':''}" data-lv="${k}">${k}. ${LV[k].name.replace('The ','')}</button>`).join('');
-  $('#mdchips').innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="chip${k===S.mode?' on':''}" data-md="${k}">${v}</button>`).join('');
+  $('#mdchips').innerHTML=Object.entries(MODES).map(([k,[v]])=>`<button class="chip${k===S.mode?' on':''}" data-md="${k}">${v}</button>`).join('');
   menu.querySelector('[data-act=undo]').disabled=!(S.screen==='game'&&S.hist.length);
 }
 function openMenu(){chips();menu.hidden=false;pill.setAttribute('aria-expanded','true')}
 function closeMenu(){menu.hidden=true;pill.setAttribute('aria-expanded','false')}
-pill.addEventListener('click',()=>{menu.hidden?openMenu():closeMenu();if(S.coach===5){S.coach=-1;coachUI()}});
+pill.addEventListener('click',()=>{menu.hidden?openMenu():closeMenu();if(S.coach===5){S.coach=-1;footer()}});
 document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#menu,#pill'))closeMenu()});
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 menu.addEventListener('click',e=>{
