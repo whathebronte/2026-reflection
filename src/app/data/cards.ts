@@ -210,13 +210,6 @@ export const CARDS: readonly Card[] = [
     text: 'What\'s something you want to say "yes" and "no" to more often next year?',
   },
   {
-    id: 'l3-leave-behind',
-    kind: 'question',
-    level: 3,
-    source: 'physical cards',
-    text: "What's something you want to leave behind?",
-  },
-  {
     id: 'l3-wild-burn',
     kind: 'wildcard',
     level: 3,
@@ -224,10 +217,10 @@ export const CARDS: readonly Card[] = [
     allPlayers: true,
     ritual: 'burn',
     alwaysLast: true,
-    text: 'Write down one thing you want to leave behind. Fold it, put it in the centre, then burn them together.',
-    partnerText:
-      'Each write down one thing you want to leave behind. Fold them up, then burn them together.',
-    soloText: 'Write down one thing you want to leave behind, then burn it.',
+    question: "What's something you want to leave behind?",
+    text: 'Write it down. Fold it, put it in the centre, then burn them together.',
+    partnerText: 'Write it down. Fold it, put both in the centre, then burn them together.',
+    soloText: 'Write it down. Fold it, then burn it.',
   },
   {
     id: 'l3-fear',

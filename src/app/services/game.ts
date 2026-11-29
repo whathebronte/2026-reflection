@@ -333,7 +333,8 @@ export class GameService {
       layout: 'question',
       headLeft: 'Wildcard',
       headRight: card.allPlayers ? EVERYONE_LABEL[this.mode()] : '',
-      main: text,
+      main: card.question ?? text,
+      sub: card.question ? text : '',
       offerBurn: card.ritual === 'burn',
     };
   }

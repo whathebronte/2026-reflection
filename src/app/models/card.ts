@@ -37,6 +37,8 @@ export interface WildCard {
   id: string;
   kind: 'wildcard';
   level: LevelId;
+  /** Optional question shown first, with the instructions below it. */
+  question?: string;
   /** Wording for a group. */
   text: string;
   /** Wording for two people. */

@@ -17,6 +17,9 @@ import { CardView } from '../../models/game';
         }
         @case ('question') {
           <p class="question">{{ view().main }}</p>
+          @if (view().sub) {
+            <p class="desc">{{ view().sub }}</p>
+          }
           @if (view().offerBurn) {
             <button class="burn" type="button" (click)="burn.emit()">Burn it on screen</button>
           }
