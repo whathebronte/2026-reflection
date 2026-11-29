@@ -1,0 +1,424 @@
+<title>Reflection 2026 UX</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a small card game passed around friends
+   IDEA the physical red card deck you hold in your hand
+   PICTURE the live prototype inside a phone, cards you can actually swipe
+   COLOUR warm stone ground, card red #C8231B, paper white wildcards, ember orange for the ritual
+   TYPE Inter throughout, bold on the cards like the 2025 version
+   LAYOUT laptop: phone left, notes right; phone: phone first, notes below */
+:root{color-scheme:light dark;--page:light-dark(#f6f3ef,#0f0d0c);--bg:light-dark(#ebe6df,#191513);--ink:light-dark(#1f1b18,#f2ede7);--muted:light-dark(#6b635c,#a79e96);--line:light-dark(rgba(31,27,24,.14),rgba(242,237,231,.16));--panel:light-dark(#ffffff,#221d1a);--red:#C8231B;--red2:#a51b14;--paper:#fbf6ec}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.band{padding-block:clamp(16px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;max-width:1120px;margin:0 auto}
+.phone{position:relative;height:min(800px,calc(100svh - 48px));min-height:620px;aspect-ratio:390/800;max-width:100%;border-radius:46px;border:10px solid light-dark(#1d1a18,#332c28);background:var(--bg);overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 18px 0}
+.mark{font:800 15px/1 Inter,sans-serif;letter-spacing:-.01em;color:var(--red)}
+.pill{display:flex;align-items:center;justify-content:center;width:44px;height:30px;border-radius:999px;border:1px solid var(--line);background:transparent}
+.pill:hover,.pill[aria-expanded=true]{background:var(--panel)}
+.stage{flex:1;position:relative;display:grid;place-items:center;container-type:size}
+.deck{position:relative;width:min(80cqw,57cqh);aspect-ratio:3/4;perspective:1200px}
+.ghost{position:absolute;inset:0;border-radius:20px;background:var(--red2);transition:opacity .3s}
+.g1{transform:translateY(9px) scale(.955);opacity:.75}
+.g2{transform:translateY(18px) scale(.91);opacity:.45}
+.card{position:absolute;inset:0;border-radius:20px;background:var(--red);color:#fff;box-shadow:0 18px 34px -16px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 26px;text-align:center;outline:none}
+.card:focus-visible{box-shadow:0 0 0 3px var(--ink)}
+.card::before{content:"";position:absolute;inset:12px;border:1.5px solid rgba(255,255,255,.3);border-radius:13px;pointer-events:none}
+.card.wild{background:var(--paper);color:var(--red)}
+.card.wild::before{border-color:rgba(200,35,27,.3)}
+.q{font:700 clamp(21px,7cqw,30px)/1.3 Inter,sans-serif;letter-spacing:-.01em}
+.title{font:900 clamp(40px,14cqw,60px)/.95 Inter,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+.kick{margin:0 0 10px;font-size:13px;font-weight:600;opacity:.85}
+.lname{font:800 clamp(28px,9.5cqw,38px)/1.05 Inter,sans-serif;letter-spacing:-.02em}
+.ldesc{margin:12px 0 0;font-size:14px;line-height:1.45;opacity:.9}
+.hint{position:absolute;bottom:26px;left:0;right:0;margin:0;font-size:12px;font-weight:600;opacity:.75}
+.ask{margin:22px 0 12px;font-size:15px;font-weight:600}
+.choices{display:grid;gap:8px;width:100%;max-width:230px}
+.choice{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;padding:10px 14px;font-weight:600;font-size:15px}
+.choice:hover{background:rgba(255,255,255,.24)}
+.choice.solid{background:#fff;color:var(--red);margin-top:20px;width:auto;padding:10px 22px}
+.choice:focus-visible,.burnbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.how{margin:0;padding:0;list-style:none;display:grid;gap:10px;text-align:left;font:600 16px/1.35 Inter,sans-serif}
+.how li{padding-left:18px;position:relative}
+.how li::before{content:"";position:absolute;left:0;top:.5em;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.8)}
+.burnbtn{margin-top:20px;border:0;border-radius:999px;background:var(--red);color:#fff;padding:9px 16px;font-weight:600;font-size:14px}
+.status{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:62px;padding:0 0 24px;font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--red);width:18px;border-radius:3px}
+.dlabel{position:absolute;top:calc(50% - min(40cqw,28.5cqh) * 4 / 3 - 4px);left:0;right:0;text-align:center;font-size:13px;font-weight:600;color:var(--muted);opacity:0;transition:opacity .15s;pointer-events:none}
+.dlabel.on{opacity:1}
+.in-rise{animation:rise .3s ease-out}
+.in-left{animation:fromLeft .32s cubic-bezier(.2,.9,.3,1)}
+.in-flip{animation:flipIn .2s ease-out}
+.shake{animation:shake .35s}
+@keyframes rise{from{transform:translateY(10px) scale(.95);opacity:.3}}
+@keyframes fromLeft{from{transform:translateX(-130%) rotate(-14deg)}}
+@keyframes flipIn{from{transform:rotateY(-90deg)}}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.touch{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 7px rgba(255,255,255,.3),0 6px 16px rgba(0,0,0,.3);pointer-events:none;z-index:12;opacity:0}
+.touch.tap{animation:tap 1.4s infinite}
+.touch.left{animation:sl 1.7s infinite}
+.touch.right{animation:sr 1.7s infinite}
+.touch.up{animation:su 1.7s infinite}
+@keyframes tap{0%,100%{opacity:0;transform:scale(1.3)}20%,60%{opacity:1;transform:scale(1)}40%{transform:scale(.82)}}
+@keyframes sl{0%{opacity:0;transform:translateX(50px)}15%{opacity:1;transform:translateX(50px)}75%{opacity:1;transform:translateX(-80px)}100%{opacity:0;transform:translateX(-90px)}}
+@keyframes sr{0%{opacity:0;transform:translateX(-50px)}15%{opacity:1;transform:translateX(-50px)}75%{opacity:1;transform:translateX(80px)}100%{opacity:0;transform:translateX(90px)}}
+@keyframes su{0%{opacity:0;transform:translateY(60px)}15%{opacity:1;transform:translateY(60px)}75%{opacity:1;transform:translateY(-90px)}100%{opacity:0;transform:translateY(-100px)}}
+.coach{position:absolute;left:14px;right:14px;bottom:78px;z-index:15;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+.coach.atop{top:58px;bottom:auto}
+.coach.atop::after{content:"";position:absolute;top:-7px;right:24px;width:14px;height:14px;background:var(--ink);transform:rotate(45deg)}
+.coach .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.coach .step{font-size:12px;opacity:.7}
+.coach button{background:none;border:0;padding:4px 2px;font-size:13px;font-weight:600;color:inherit}
+.coach button.go{background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px}
+.menu{position:absolute;top:58px;right:14px;width:236px;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 20px 40px -18px rgba(0,0,0,.45);font-size:14px}
+.mi{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.mi:hover{background:var(--bg)}
+.mi:disabled{opacity:.4;cursor:default;background:none}
+.ml{margin:6px 10px 4px;font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:6px;padding:0 8px 6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 10px;font-size:13px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.sep{height:1px;background:var(--line);margin:4px 6px}
+.toast{position:absolute;left:16px;right:16px;bottom:90px;z-index:25;text-align:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;overflow-wrap:anywhere}
+.burn{position:absolute;inset:0;z-index:30;background:#140f0d;color:#f4ede4;display:flex;flex-direction:column;align-items:center;padding:60px 22px 26px;text-align:center}
+.burn h2{margin:0;font:800 28px/1.1 Inter,sans-serif;letter-spacing:-.02em}
+.burn p{margin:8px 0 0;font-size:14px;color:#bdb0a3;max-width:290px}
+.sheet{position:relative;width:86%;flex:1;max-height:330px;margin:20px 0 18px;background:var(--paper) repeating-linear-gradient(transparent 0 31px,rgba(60,90,160,.18) 31px 32px);background-position:0 6px;border-radius:3px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7)}
+.sheet textarea{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;resize:none;padding:6px 18px;font:500 18px/32px Inter,sans-serif;color:#23305e;outline:none}
+.sheet textarea::placeholder{color:rgba(35,48,94,.4)}
+.fire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.bb{border:0;border-radius:999px;padding:11px 20px;font-weight:600;font-size:15px;background:var(--red);color:#fff}
+.bb:disabled{opacity:.4;cursor:default}
+.bb.ghostb{background:transparent;color:#f4ede4;border:1px solid rgba(244,237,228,.3)}
+.safety{font-size:12px!important;margin-top:14px!important}
+.gone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.notes h1{margin:8px 0 6px;font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.02em}
+.notes .lede{margin:0 0 22px;color:var(--muted);max-width:58ch}
+.jump{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin-bottom:28px}
+.jump button{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;text-align:left;font-size:14px;font-weight:500}
+.jump button:hover{border-color:var(--red)}
+.notes h2{font-size:20px;margin:0 0 10px;letter-spacing:-.01em}
+.changes{margin:0 0 28px;padding:0;list-style:none;display:grid;gap:12px}
+.changes li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.changes b{font-weight:600}
+.gest{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;margin-bottom:28px}
+.gest div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.gest b{display:block;font-size:15px}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:780px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto;height:min(760px,calc(100svh - 32px));width:min(400px,100%);aspect-ratio:auto}}
+@media(max-width:560px){.changes li{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(prefers-reduced-motion:reduce){.card,.in-rise,.in-left,.in-flip,.shake{animation:none!important;transition:none!important}.touch{animation:none!important;opacity:.85}}
+</style>
+
+<div class="band">
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div class="screen">
+      <div class="top">
+        <span class="mark">Reflect 2026</span>
+        <button class="pill" id="pill" aria-label="Options" aria-expanded="false" aria-controls="menu"><svg width="18" height="4" viewBox="0 0 18 4" aria-hidden="true"><circle cx="2" cy="2" r="2" fill="currentColor"/><circle cx="9" cy="2" r="2" fill="currentColor"/><circle cx="16" cy="2" r="2" fill="currentColor"/></svg></button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="dlabel" id="dlabel"></div>
+        <div class="deck">
+          <div class="ghost g2" id="g2"></div>
+          <div class="ghost g1" id="g1"></div>
+          <div class="card" id="card" tabindex="0" aria-live="polite"></div>
+          <div class="touch" id="touch"></div>
+        </div>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+    <div class="coach" id="coach" hidden></div>
+    <div class="menu" id="menu" hidden>
+      <button class="mi" data-act="undo">Undo last card</button>
+      <div class="sep"></div>
+      <p class="ml">Jump to level</p><div class="chips" id="lvchips"></div>
+      <p class="ml">Who's playing</p><div class="chips" id="mdchips"></div>
+      <div class="sep"></div>
+      <button class="mi" data-act="tour">Show me the gestures</button>
+      <button class="mi" data-act="restart">Shuffle and restart</button>
+      <button class="mi" data-act="share">Share with friends</button>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+    <div class="burn" id="burn" hidden>
+      <canvas class="fire" id="fire"></canvas>
+      <div id="bwrite" style="display:contents">
+        <h2>Leave it behind</h2>
+        <p>Type one fear you want to let go of. It stays on this phone and is never saved or sent.</p>
+        <div class="sheet" id="sheet"><textarea id="fear" maxlength="160" aria-label="The fear you want to leave behind" placeholder="I'm leaving behind..."></textarea></div>
+        <div class="bbtns"><button class="bb" id="burnGo" disabled>Burn it</button><button class="bb ghostb" id="burnBack">Back to the cards</button></div>
+        <p class="safety">Burning real paper? Do it over a sink or a fire-safe bowl.</p>
+      </div>
+      <div class="gone" id="bdone" hidden>
+        <h2>It's gone.</h2>
+        <p>Let it stay in 2026.</p>
+        <div class="bbtns" style="margin-top:18px"><button class="bb" id="burnAgain">Burn another</button><button class="bb ghostb" id="burnClose">Back to the cards</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h1>Reflection 2026, the new flow</h1>
+    <p class="lede">A working mock. Play it in the phone: pick who's playing, follow the quick tutorial, then swipe through the cards. On a laptop, drag with the mouse or use the arrow keys.</p>
+    <div class="jump">
+      <button data-jump="start">1. Start card</button>
+      <button data-jump="tour">2. Gesture tutorial</button>
+      <button data-jump="card">3. A question</button>
+      <button data-jump="wild">4. A wildcard</button>
+      <button data-jump="level">5. Next level</button>
+      <button data-jump="menu">6. The ⋯ menu</button>
+      <button data-jump="burn">7. Burn ritual</button>
+      <button data-jump="end">8. The end</button>
+    </div>
+    <h2>Gestures</h2>
+    <div class="gest">
+      <div><b>Tap or swipe left</b>Next card</div>
+      <div><b>Swipe right</b>Undo, bring the last card back</div>
+      <div><b>Swipe up</b>Skip to the next level</div>
+      <div><b>⋯ top right</b>Everything else</div>
+    </div>
+    <h2>What changes from 2025</h2>
+    <ul class="changes">
+      <li><b>Start</b><span>The first card asks who's playing: just me, the two of us, or a group. Wildcards reword themselves to fit.</span></li>
+      <li><b>Tutorial</b><span>About 20 seconds, on the real cards. It teaches each gesture by having you do it once. Skippable, and replayable from the menu.</span></li>
+      <li><b>Levels</b><span>Three piles like your physical deck: Reflection, Connection, The Next Chapter. Each opens with its title card. When a pile runs out, the next level's card appears.</span></li>
+      <li><b>Wildcards</b><span>Paper white instead of red so they stand out, with a note when everyone plays.</span></li>
+      <li><b>Burn ritual</b><span>On the Level 3 wildcard: type a fear on paper and watch it burn. Nothing is stored.</span></li>
+      <li><b>⋯ menu</b><span>Undo, jump to a level, change players, replay the tutorial, restart, and copy a share link.</span></li>
+      <li><b>Look</b><span>Same red card, bold type and layout as 2025. A small stack behind the card shows how much of the deck is left.</span></li>
+    </ul>
+    <p class="small">The share link in this mock is a sample address. The real one depends on where it's hosted.</p>
+  </div>
+</div>
+</div>
+
+<script>
+{
+const C=[
+{id:'l1-smile',level:1,text:'What made you smile the most this year?'},
+{id:'l1-joy',level:1,text:'Who or what brought you the most joy this year?'},
+{id:'l1-wish',level:1,text:"What's one thing you wish you had done more of this year?"},
+{id:'l1-title',level:1,text:'If this year were a chapter in your life, what would the title be?'},
+{id:'l1-proud',level:1,text:"What's one thing you're proud of accomplishing this year?"},
+{id:'l1-scared',level:1,text:"What's something you did this year that scared you but was worth it?"},
+{id:'l1-grateful',level:1,text:"What's one thing you're grateful for this year that you didn't expect?"},
+{id:'l1-wild-photo',level:1,wild:true,all:true,text:'Everyone: share a photo from this year that means a lot to you.',partner:'Both of you: share a photo from this year that means a lot to you.',solo:'Find a photo from this year that means a lot to you. What story does it tell?'},
+{id:'l1-energy',level:1,text:'What gave you energy this year, and what drained it?'},
+{id:'l1-hits',level:1,text:'What were your greatest hits and worst misses this year?'},
+{id:'l1-habit',level:1,text:'What habit are you most proud of starting or breaking this year?'},
+{id:'l2-craving',level:2,text:'What are you craving for?'},
+{id:'l2-letgo',level:2,text:'What did you let go of this year that you thought you never could?'},
+{id:'l2-vuln',level:2,text:'When did you feel most vulnerable this year?'},
+{id:'l2-boundary',level:2,text:"What's a boundary you set this year?"},
+{id:'l2-grown',level:2,text:"What's one way you've grown in your relationships this year?"},
+{id:'l2-learned',level:2,text:"What's something you learned about yourself through relationships this year?"},
+{id:'l2-convo',level:2,text:"What's a conversation you had this year that changed your perspective?"},
+{id:'l2-surprised',level:2,text:'Who or what surprised you the most this year, and why?'},
+{id:'l2-wild-inspire',level:2,wild:true,all:false,text:'Point to someone at the table and share one thing about them that inspires you.',partner:'Tell your partner one thing about them that inspires you.',solo:'Think of someone who inspired you this year. What was it about them, and have you told them?'},
+{id:'l2-mind',level:2,text:'What did you change your mind about this year?'},
+{id:'l2-mistake',level:2,text:"What's a mistake you made this year that you don't regret?"},
+{id:'l2-challenged',level:2,text:'What challenged you the most this year?'},
+{id:'l3-truth',level:3,text:"What's one truth about yourself you want to embrace next year?"},
+{id:'l3-advice',level:3,text:'If you could give yourself one piece of advice for next year, what would it be?'},
+{id:'l3-plot',level:3,text:'If your life next year was a story, what would you want the plot twist to be?'},
+{id:'l3-forgive',level:3,text:'What do you want to forgive yourself for?'},
+{id:'l3-yesno',level:3,text:'What\'s something you want to say "yes" and "no" to more often next year?'},
+{id:'l3-leave',level:3,text:"What's something you want to leave behind?"},
+{id:'l3-wild-burn',level:3,wild:true,all:true,burn:true,text:'Everyone: write down one fear you want to leave behind. Fold it, put it in the centre, then burn them together.',partner:'Each write down one fear you want to leave behind. Fold them up, then burn them together.',solo:'Write down one fear you want to leave behind, then burn it.'},
+{id:'l3-fear',level:3,text:'What did fear stop you from doing this year, and will you do it next year?'}
+];
+const LV={1:{name:'Reflection',desc:'Look back at the year: the highlights, the joys, the wins.'},2:{name:'Connection',desc:'Go a little deeper: the people, the lessons, the vulnerable bits.'},3:{name:'The Next Chapter',desc:'Look ahead: what you carry forward and what you leave behind.'}};
+const MODES={solo:'Just me',partner:'The two of us',group:'A group'};
+const HOW={solo:['Find a quiet spot. A journal helps.','Take your time with each card.','Wildcards are small rituals to do on your own.'],partner:['Take turns reading a card to each other.','You both answer, then swap.','Wildcards are things to do together.'],group:['Pass the phone around the circle.','Read the card out loud and answer first. Anyone can jump in.','Wildcards are actions. Some are for everyone.']};
+const COACH={1:['Tap the card to flip it.','tap'],2:['Swipe left for the next card. Tapping works too.','left'],3:['Swipe right to bring the last card back.','right'],4:['Swipe up to skip ahead to the next level.','up'],5:['Everything else lives here: levels, restart and a link to share.','']};
+const SHARE='https://reflect.danielpalma.com';
+const S={screen:'welcome',mode:'group',seq:[],pos:0,hist:[],coach:0};
+const $=s=>document.querySelector(s);
+const card=$('#card'),coach=$('#coach'),touch=$('#touch'),menu=$('#menu'),pill=$('#pill');
+let busy=false,drag=null;
+
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function build(){S.seq=[];for(const l of [1,2,3]){S.seq.push({t:'level',l});shuffle(C.filter(c=>c.level===l)).forEach(c=>S.seq.push({t:'card',c}))}S.seq.push({t:'end'});S.pos=0;S.hist=[]}
+const txt=c=>!c.wild?c.text:S.mode==='solo'?c.solo:S.mode==='partner'?c.partner:c.text;
+const cur=()=>S.seq[S.pos];
+const levelOf=it=>it.t==='level'?it.l:it.t==='card'?it.c.level:3;
+const idxOf=fn=>S.seq.findIndex(fn);
+
+function render(anim){
+  card.className='card';card.style.transition='none';card.style.transform='';card.style.opacity='';
+  let h='';
+  if(S.screen==='welcome'){h=`<div class="title">Reflect<br>2026</div><p class="ask">Who's playing?</p><div class="choices">${Object.entries(MODES).map(([k,v])=>`<button class="choice" data-mode="${k}">${v}</button>`).join('')}</div>`}
+  else if(S.screen==='howto'){h=`<p class="kick">How it works</p><ul class="how">${HOW[S.mode].map(x=>`<li>${x}</li>`).join('')}<li>Three levels. Start light, go deeper when ready. You can always pass.</li></ul><p class="hint">Tap to start</p>`}
+  else{const it=cur();
+    if(it.t==='level'){const L=LV[it.l];h=`<p class="kick">Level ${it.l}</p><div class="lname">${L.name}</div><p class="ldesc">${L.desc}</p><p class="hint">Tap to flip</p>`}
+    else if(it.t==='card'){const c=it.c;if(c.wild){card.classList.add('wild');h=`<p class="kick">Wildcard${c.all&&S.mode!=='solo'?'<br>everyone plays':''}</p><div class="q">${txt(c)}</div>${c.burn?'<button class="burnbtn" id="burnbtn">Burn it on screen</button>':''}`}else h=`<div class="q">${txt(c)}</div>`}
+    else h=`<div class="lname">That's a wrap<br>on 2026</div><p class="ldesc">Thanks for reflecting. Same time next year?</p><button class="choice solid" id="again">Play again</button>`}
+  card.innerHTML=h;void card.offsetWidth;if(anim)card.classList.add(anim);
+  status();coachUI();
+}
+function status(){
+  const st=$('#status');let rem=2;
+  if(S.screen!=='game'){st.innerHTML='';}
+  else{const it=cur(),l=levelOf(it),t=idxOf(x=>x.t==='level'&&x.l===l),n=S.seq.filter(x=>x.t==='card'&&x.c.level===l).length;
+    const line=it.t==='level'?`Level ${l} of 3`:it.t==='card'?`${LV[l].name}, ${S.pos-t} of ${n}`:'All three levels done';
+    st.innerHTML=`<div class="dots">${[1,2,3].map(k=>`<i class="${k===l&&it.t!=='end'?'on':''}"></i>`).join('')}</div><span>${line}</span>`;
+    rem=S.seq.length-1-S.pos}
+  $('#g1').style.opacity=rem>=1?'':'0';$('#g2').style.opacity=rem>=2?'':'0';
+}
+function coachUI(){
+  const s=S.screen==='game'?S.coach:0;touch.className='touch';
+  if(!(s>=1&&s<=5)){coach.hidden=true;return}
+  const [msg,g]=COACH[s];if(g)touch.classList.add(g);
+  coach.hidden=false;coach.className='coach'+(s===5?' atop':'');
+  coach.innerHTML=`<div>${msg}</div><div class="row"><span class="step">${s} of 5</span><span>${s<5?'<button data-c="skip">Skip tutorial</button>':''}${s>=4?`<button class="go" data-c="ok">${s===5?'Done':'Got it'}</button>`:''}</span></div>`;
+}
+function coachDone(n){if(S.coach===n){S.coach=n+1;if(S.coach>5)S.coach=-1}}
+
+function fly(d,then){busy=true;const m={left:'translate(-135%,-4%) rotate(-16deg)',right:'translate(135%,-4%) rotate(16deg)',up:'translate(0,-140%)'};
+  card.style.transition='transform .26s ease-in,opacity .26s ease-in';card.style.transform=m[d];card.style.opacity='0';
+  setTimeout(()=>{busy=false;then()},240)}
+function flip(then){busy=true;card.style.transition='transform .17s ease-in';card.style.transform='rotateY(90deg)';setTimeout(()=>{busy=false;then();render('in-flip')},170)}
+function snap(){card.style.transition='transform .32s cubic-bezier(.2,1.5,.4,1)';card.style.transform=''}
+function shake(){snap();card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}
+
+function go(dir){
+  if(busy)return;closeMenu();
+  if(S.screen==='welcome'){shake();return}
+  if(S.screen==='howto'){
+    if(dir==='next'||dir==='tap')fly('left',()=>{S.screen='game';S.pos=0;S.hist=[];if(S.coach===0)S.coach=1;render('in-rise')});
+    else if(dir==='back')fly('right',()=>{S.screen='welcome';render('in-left')});else snap();return}
+  const it=cur();
+  if(dir==='tap'){if(it.t==='level'){coachDone(1);flip(()=>{S.hist.push(S.pos);S.pos++});return}if(it.t==='end'){snap();return}dir='next'}
+  if(dir==='next'){if(it.t==='end'){shake();return}coachDone(it.t==='level'?1:2);fly('left',()=>{S.hist.push(S.pos);S.pos++;render('in-rise')});return}
+  if(dir==='back'){if(!S.hist.length){shake();return}coachDone(3);fly('right',()=>{S.pos=S.hist.pop();render('in-left')});return}
+  if(dir==='skip'){const n=S.seq.findIndex((x,i)=>i>S.pos&&(x.t==='level'||x.t==='end'));if(n<0){shake();return}coachDone(4);fly('up',()=>{S.hist.push(S.pos);S.pos=n;render('in-rise')})}
+}
+function intent(k,th){const ax=Math.abs(k.dx),ay=Math.abs(k.dy);if(k.dy<-th&&ay>ax)return'skip';if(k.dx<-th)return'next';if(k.dx>th)return'back';return''}
+const LBL={next:'Next card',back:'Back',skip:'Next level'};
+function label(t){const el=$('#dlabel');el.textContent=t?LBL[t]:'';el.classList.toggle('on',!!t)}
+
+card.addEventListener('pointerdown',e=>{if(busy||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,dx:0,dy:0,m:false};card.setPointerCapture(e.pointerId);card.style.transition='none'});
+card.addEventListener('pointermove',e=>{if(!drag)return;drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;if(Math.hypot(drag.dx,drag.dy)>7)drag.m=true;if(!drag.m)return;
+  card.style.transform=`translate(${drag.dx}px,${Math.min(drag.dy,40)}px) rotate(${drag.dx*.05}deg)`;label(S.screen==='welcome'?'':intent(drag,40))});
+card.addEventListener('pointerup',()=>{if(!drag)return;const k=drag;drag=null;label('');if(!k.m){go('tap');return}const i=intent(k,75);if(i)go(i);else snap()});
+card.addEventListener('pointercancel',()=>{drag=null;label('');snap()});
+card.addEventListener('click',e=>{
+  const b=e.target.closest('[data-mode]');if(b){S.mode=b.dataset.mode;fly('left',()=>{S.screen='howto';render('in-rise')});return}
+  if(e.target.closest('#burnbtn')){openBurn();return}
+  if(e.target.closest('#again')){build();S.screen='welcome';render('in-rise')}
+});
+document.addEventListener('keydown',e=>{if(!$('#burn').hidden||e.target.closest('button,textarea'))return;
+  const k={ArrowLeft:'next',ArrowRight:'back',ArrowUp:'skip',Enter:'tap',' ':'tap'}[e.key];if(k&&(document.activeElement===card||document.activeElement===document.body)){e.preventDefault();go(k)}});
+coach.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;
+  if(b.dataset.c==='skip')S.coach=-1;else{S.coach=S.coach===4?5:-1}coachUI()});
+
+function chips(){
+  const l=S.screen==='game'?levelOf(cur()):0;
+  $('#lvchips').innerHTML=[1,2,3].map(k=>`<button class="chip${k===l?' on':''}" data-lv="${k}">${k}. ${LV[k].name.replace('The ','')}</button>`).join('');
+  $('#mdchips').innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="chip${k===S.mode?' on':''}" data-md="${k}">${v}</button>`).join('');
+  menu.querySelector('[data-act=undo]').disabled=!(S.screen==='game'&&S.hist.length);
+}
+function openMenu(){chips();menu.hidden=false;pill.setAttribute('aria-expanded','true')}
+function closeMenu(){menu.hidden=true;pill.setAttribute('aria-expanded','false')}
+pill.addEventListener('click',()=>{menu.hidden?openMenu():closeMenu();if(S.coach===5){S.coach=-1;coachUI()}});
+document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#menu,#pill'))closeMenu()});
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+menu.addEventListener('click',e=>{
+  const lv=e.target.closest('[data-lv]'),md=e.target.closest('[data-md]'),a=e.target.closest('[data-act]');
+  if(lv){const n=idxOf(x=>x.t==='level'&&x.l===+lv.dataset.lv);if(S.screen==='game')S.hist.push(S.pos);S.screen='game';S.pos=n;closeMenu();render('in-rise');return}
+  if(md){S.mode=md.dataset.md;chips();render();return}
+  if(!a)return;const act=a.dataset.act;closeMenu();
+  if(act==='undo')go('back');
+  if(act==='tour'){const l=S.screen==='game'?levelOf(cur()):1;if(S.screen==='game')S.hist.push(S.pos);S.screen='game';S.pos=idxOf(x=>x.t==='level'&&x.l===l);S.coach=1;render('in-rise')}
+  if(act==='restart'){build();S.screen='welcome';render('in-rise')}
+  if(act==='share'){const ok=()=>toast('Link copied: '+SHARE),no=()=>toast('Copy this link: '+SHARE);try{navigator.clipboard.writeText(SHARE).then(ok,no)}catch(_){no()}}
+});
+
+function jump(n){
+  closeMenu();closeBurn();S.screen='game';S.coach=-1;
+  const at=f=>{S.pos=idxOf(f);S.hist=S.pos>0?[0]:[]};
+  if(n==='start'){build();S.screen='welcome';S.coach=0}
+  if(n==='tour'){S.pos=0;S.hist=[];S.coach=1}
+  if(n==='card')at((x,i)=>i===1);
+  if(n==='wild')at(x=>x.t==='card'&&x.c.id==='l2-wild-inspire');
+  if(n==='level')at(x=>x.t==='level'&&x.l===2);
+  if(n==='menu')at((x,i)=>i===1);
+  if(n==='burn')at(x=>x.t==='card'&&x.c.id==='l3-wild-burn');
+  if(n==='end')at(x=>x.t==='end');
+  render('in-rise');
+  if(n==='menu')setTimeout(openMenu,60);
+  if(n==='burn')setTimeout(openBurn,350);
+}
+document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>jump(b.dataset.jump)));
+
+/* ---------- Burn ritual ---------- */
+const burnEl=$('#burn'),fear=$('#fear'),sheet=$('#sheet'),fire=$('#fire');
+let raf=0;
+function openBurn(){closeMenu();burnEl.hidden=false;$('#bwrite').style.display='contents';$('#bdone').hidden=true;sheet.style.visibility='';fear.value='';$('#burnGo').disabled=true;fire.getContext('2d').clearRect(0,0,fire.width,fire.height);setTimeout(()=>fear.focus(),50)}
+function closeBurn(){cancelAnimationFrame(raf);burnEl.hidden=true;fear.value=''}
+fear.addEventListener('input',()=>$('#burnGo').disabled=!fear.value.trim());
+$('#burnBack').addEventListener('click',closeBurn);$('#burnClose').addEventListener('click',closeBurn);$('#burnAgain').addEventListener('click',openBurn);
+$('#burnGo').addEventListener('click',()=>{const t=fear.value.trim();if(!t)return;fear.blur();$('#burnGo').disabled=true;$('#burnBack').disabled=true;
+  const fin=()=>{fear.value='';$('#burnBack').disabled=false;$('#bwrite').style.display='none';$('#bdone').hidden=false};
+  (document.fonts?document.fonts.load('500 18px Inter'):Promise.resolve()).catch(()=>{}).then(()=>burn(t,fin))});
+
+function wrap(ctx,text,max){const out=[];for(const para of text.split('\n')){let line='';for(const w of para.split(/\s+/)){const t=line?line+' '+w:w;if(ctx.measureText(t).width>max&&line){out.push(line);line=w}else line=t}out.push(line)}return out}
+function noise(){const P=new Float32Array(65536).map(()=>Math.random()),g=(x,y)=>P[((y&255)<<8)|(x&255)],sm=t=>t*t*(3-2*t);
+  const v=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=sm(x-xi),yf=sm(y-yi),a=g(xi,yi),b=g(xi+1,yi),c=g(xi,yi+1),d=g(xi+1,yi+1);return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf};
+  return(x,y)=>v(x,y)*.55+v(x*2.1+7,y*2.1+3)*.3+v(x*4.3+1,y*4.3+9)*.15}
+function burn(text,done){
+  const R=burnEl.getBoundingClientRect(),Sr=sheet.getBoundingClientRect(),sc=Math.min(window.devicePixelRatio||1,1.5);
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){sheet.style.transition='opacity .6s';sheet.style.opacity='0';setTimeout(()=>{sheet.style.visibility='hidden';sheet.style.opacity='';sheet.style.transition='';done()},650);return}
+  fire.width=Math.round(R.width*sc);fire.height=Math.round(R.height*sc);const ctx=fire.getContext('2d');
+  const px=Math.round((Sr.left-R.left)*sc),py=Math.round((Sr.top-R.top)*sc),pw=Math.round(Sr.width*sc),ph=Math.round(Sr.height*sc);
+  const pc=document.createElement('canvas');pc.width=pw;pc.height=ph;const p=pc.getContext('2d');
+  p.fillStyle='#fbf6ec';p.fillRect(0,0,pw,ph);p.fillStyle='rgba(60,90,160,.18)';for(let y=(6+31)*sc;y<ph;y+=32*sc)p.fillRect(0,Math.round(y),pw,Math.max(1,Math.round(sc)));
+  p.fillStyle='#23305e';p.font=`500 ${18*sc}px Inter, sans-serif`;wrap(p,text,pw-36*sc).forEach((ln,i)=>p.fillText(ln,18*sc,(6+22+32*i)*sc));
+  const src=p.getImageData(0,0,pw,ph).data,F=new Float32Array(pw*ph),N=noise(),ix=pw*(.25+Math.random()*.5),iy=ph*1.03,md=Math.hypot(pw,ph);
+  let mn=1e9,mx=-1e9;
+  for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){const v=Math.hypot(x-ix,y-iy)/md*.72+N(x/(38*sc),y/(38*sc))*.34;F[y*pw+x]=v;if(v<mn)mn=v;if(v>mx)mx=v}
+  for(let i=0;i<F.length;i++)F[i]=(F[i]-mn)/(mx-mn);
+  const off=document.createElement('canvas');off.width=pw;off.height=ph;const oc=off.getContext('2d'),layer=oc.createImageData(pw,ph),out=layer.data;
+  sheet.style.visibility='hidden';
+  const parts=[],T=4800,t0=performance.now();
+  const frame=now=>{
+    const t=Math.min(1,(now-t0)/T),pr=-.04+Math.pow(t,1.2)*1.17;
+    for(let i=0,j=0;i<F.length;i++,j+=4){const e=F[i]-pr;
+      if(e<-.03){out[j+3]=0;continue}
+      let r=src[j],g=src[j+1],b=src[j+2],a=255;
+      if(e<0){const k=(e+.03)/.03;r=255;g=70+150*k;b=10+60*k*k;a=Math.round(255*(.25+.75*k))}
+      else if(e<.05){const k=Math.pow(1-e/.05,1.3);r+=(32-r)*k;g+=(20-g)*k;b+=(12-b)*k;if(e<.01){const hh=1-e/.01;r+=(255-r)*hh*.75;g+=(120-g)*hh*.55}}
+      else if(e<.11){const k=(.11-e)/.06*.5;r+=(150-r)*k;g+=(102-g)*k;b+=(58-b)*k}
+      out[j]=r;out[j+1]=g;out[j+2]=b;out[j+3]=a}
+    oc.putImageData(layer,0,0);ctx.clearRect(0,0,fire.width,fire.height);ctx.globalCompositeOperation='source-over';ctx.drawImage(off,px,py);
+    if(pr<1.03)for(let s=0;s<700&&parts.length<280;s++){const i=(Math.random()*F.length)|0,e=F[i]-pr;if(e>-.012&&e<.006){const x=px+i%pw,y=py+(i/pw|0),r=Math.random();
+      if(r<.8)parts.push({k:0,x,y,vx:(Math.random()-.5)*.5*sc,vy:-(.8+Math.random()*1.5)*sc,l:0,L:26+Math.random()*26,s:(7+Math.random()*10)*sc});
+      else if(r<.95)parts.push({k:1,x,y,vx:(Math.random()-.5)*.9*sc,vy:-(.7+Math.random()*1.7)*sc,l:0,L:60+Math.random()*80,s:(1+Math.random()*1.5)*sc,w:Math.random()*6});
+      else parts.push({k:2,x,y,vx:(Math.random()-.5)*.3*sc,vy:-(.4+Math.random()*.6)*sc,l:0,L:110+Math.random()*70,s:(10+Math.random()*12)*sc})}}
+    for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.l++;q.x+=q.vx+(q.k===1?Math.sin(q.l*.12+q.w)*.4*sc:0);q.y+=q.vy;if(q.k===0)q.vy-=.012*sc;if(q.l>q.L)parts.splice(i,1)}
+    ctx.globalCompositeOperation='source-over';
+    for(const q of parts)if(q.k===2){const f=q.l/q.L;ctx.fillStyle=`rgba(150,138,128,${.09*(1-f)})`;ctx.beginPath();ctx.arc(q.x,q.y,q.s*(1+f*2.2),0,7);ctx.fill()}
+    ctx.globalCompositeOperation='lighter';
+    for(const q of parts){const f=q.l/q.L;
+      if(q.k===0){const rr=q.s*(1-f*.7),gr=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,rr);gr.addColorStop(0,`rgba(255,236,170,${.85*(1-f)})`);gr.addColorStop(.45,`rgba(255,132,28,${.5*(1-f)})`);gr.addColorStop(1,'rgba(190,40,0,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(q.x,q.y,rr,0,7);ctx.fill()}
+      else if(q.k===1){ctx.fillStyle=`rgba(255,${150+Math.random()*60|0},60,${1-f})`;ctx.beginPath();ctx.arc(q.x,q.y,q.s,0,7);ctx.fill()}}
+    if(t>=1&&!parts.length){ctx.clearRect(0,0,fire.width,fire.height);done();return}
+    raf=requestAnimationFrame(frame)};
+  raf=requestAnimationFrame(frame);
+}
+
+build();render();
+}
+</script>
