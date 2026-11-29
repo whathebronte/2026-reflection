@@ -141,11 +141,11 @@ export const CARDS: readonly Card[] = [
     text: "What's a conversation you had this year that changed your perspective?",
   },
   {
-    id: 'l2-surprised',
+    id: 'l2-figuring-out',
     kind: 'question',
     level: 2,
-    source: 'physical cards',
-    text: 'Who or what surprised you the most this year, and why?',
+    source: 'new',
+    text: "What's something you're still figuring out?",
   },
   {
     id: 'l2-wild-inspire',
