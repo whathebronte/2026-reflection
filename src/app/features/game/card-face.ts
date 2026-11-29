@@ -27,6 +27,12 @@ import { CardView } from '../../models/game';
             <p class="desc">{{ view().sub }}</p>
           }
         }
+        @case ('level') {
+          <p class="kicker">{{ view().kicker }}</p>
+          <p class="name">{{ view().main }}</p>
+          <p class="desc">{{ view().sub }}</p>
+          <span class="cta">{{ view().cta }}</span>
+        }
         @default {
           <p class="name">{{ view().main }}</p>
           <p class="desc">{{ view().sub }}</p>
@@ -101,6 +107,22 @@ import { CardView } from '../../models/game';
       font-weight: 800;
       line-height: 1.02;
       letter-spacing: -0.03em;
+    }
+    .kicker {
+      margin-bottom: -6px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+    .cta {
+      margin-top: 18px;
+      padding: 9px 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
     }
     .desc {
       max-width: 22ch;

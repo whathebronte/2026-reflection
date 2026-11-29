@@ -173,3 +173,12 @@ app-root {
     opacity: 0.85 !important;
   }
 }
+
+/* Balance short text across its lines so no word is left alone on the last line. */
+p,
+h1,
+h2,
+button,
+.label {
+  text-wrap: balance;
+}

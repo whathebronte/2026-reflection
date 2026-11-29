@@ -13,7 +13,8 @@ export const LEVELS: Record<LevelId, Level> = {
   },
   3: {
     id: 3,
-    name: 'The Next Chapter',
+    // The non-breaking space keeps "Chapter" from sitting alone on its own line.
+    name: 'The Next\u00A0Chapter',
     description: 'Look ahead: what you carry forward and what you leave behind.',
   },
 };

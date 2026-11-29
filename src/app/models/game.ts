@@ -27,13 +27,17 @@ export type Move =
 
 /** Everything the card face needs to draw itself. */
 export interface CardView {
-  look: 'red' | 'paper' | 'practice';
+  look: 'red' | 'paper' | 'practice' | 'level';
   headLeft: string;
   headRight: string;
   /** Hidden label slot keeps the layout identical on every card. */
   layout: 'title' | 'question' | 'level' | 'lead' | 'end';
+  /** Small line above the main text, used on level cards. */
+  kicker: string;
   main: string;
   sub: string;
+  /** A "Tap to begin" style prompt drawn on the card. */
+  cta: string;
   footer: string;
   offerBurn: boolean;
 }

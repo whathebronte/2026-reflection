@@ -30,6 +30,7 @@
         aria-roledescription="card"
         [class.paper]="game.view().look === 'paper'"
         [class.practice]="game.view().look === 'practice'"
+        [class.level]="game.view().look === 'level'"
         [locked]="burning()"
         (gesture)="onGesture($event)"
         (dragIntent)="onDrag($event)"

@@ -21,29 +21,30 @@ export const HOW_TO_PLAY_LEVELS =
 /** One practice card per gesture. The real deck waits until these are done or skipped. */
 export interface PracticeStep {
   text: string;
+  /** Optional smaller line under the main text. */
+  detail?: string;
   hint: TouchHint;
   /** The gestures that count as doing it right. */
   accepts: readonly Gesture[];
 }
 
 export const PRACTICE: readonly PracticeStep[] = [
-  { text: 'Tap this card to flip it.', hint: 'tap', accepts: ['tap'] },
   {
-    text: 'Swipe left for the next card. Tapping works too.',
+    text: 'Tap or swipe left for the next card.',
+    detail: 'Either one works.',
     hint: 'left',
-    accepts: ['next', 'tap'],
+    accepts: ['tap', 'next'],
   },
+  { text: 'Swipe right to bring a card back.', hint: 'right', accepts: ['back'] },
+  { text: 'Swipe up to jump to the next level.', hint: 'up', accepts: ['skip'] },
   {
-    text: 'Changed your mind? Swipe right to bring a card back.',
-    hint: 'right',
-    accepts: ['back'],
-  },
-  { text: 'Swipe up to skip ahead to the next level.', hint: 'up', accepts: ['skip'] },
-  {
-    text: 'Levels, restart and sharing live in ⋯ up top. Tap to start the real deck.',
+    text: "You're ready.",
+    detail: 'Levels, restart and sharing are in the ⋯ menu at the top. Tap to begin.',
     hint: 'none',
     accepts: ['tap', 'next'],
   },
 ];
+
+export const PRACTICE_TIP = "Practice round. These cards don't count.";
 
 export const DECK_NAME = 'Reflect 2026';

@@ -40,17 +40,23 @@ describe('GameService', () => {
     expect(game.view().look).toBe('practice');
   });
 
+  it('accepts either a tap or a swipe left on the first practice card', () => {
+    play(game.chooseMode('group'));
+    gesture('tap');
+    gesture('next');
+    expect(game.practiceStep()).toBe(2);
+  });
+
   it('only moves past a practice card when the right gesture is used', () => {
     play(game.chooseMode('group'));
     gesture('tap');
     expect(gesture('skip').kind).toBe('shake');
     gesture('tap');
     expect(game.practiceStep()).toBe(2);
-    gesture('next');
     expect(gesture('next').kind).toBe('shake');
     gesture('back');
     gesture('skip');
-    expect(game.practiceStep()).toBe(5);
+    expect(game.practiceStep()).toBe(4);
     gesture('tap');
     expect(game.screen()).toBe('deck');
     expect(game.position()).toBe(0);

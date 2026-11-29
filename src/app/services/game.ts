@@ -1,6 +1,13 @@
 import { Service, computed, signal } from '@angular/core';
 import { CARDS } from '../data/cards';
-import { DECK_NAME, HOW_TO_PLAY, HOW_TO_PLAY_LEVELS, MODE_OPTIONS, PRACTICE } from '../data/copy';
+import {
+  DECK_NAME,
+  HOW_TO_PLAY,
+  HOW_TO_PLAY_LEVELS,
+  MODE_OPTIONS,
+  PRACTICE,
+  PRACTICE_TIP,
+} from '../data/copy';
 import { LEVELS, LEVEL_IDS } from '../data/levels';
 import { LevelId, PlayMode } from '../models/card';
 import { CardView, FooterView, Gesture, Move, Screen, Step, TouchHint } from '../models/game';
@@ -51,7 +58,15 @@ export class GameService {
   readonly canUndo = computed(() => this.screen() === 'deck' && this.history().length > 0);
 
   readonly view = computed<CardView>(() => {
-    const base = { headLeft: '', headRight: '', sub: '', footer: DECK_NAME, offerBurn: false };
+    const base = {
+      headLeft: '',
+      headRight: '',
+      kicker: '',
+      sub: '',
+      cta: '',
+      footer: DECK_NAME,
+      offerBurn: false,
+    };
     switch (this.screen()) {
       case 'welcome':
         return {
@@ -80,6 +95,7 @@ export class GameService {
           headLeft: 'Practice',
           headRight: `${this.practiceStep()} of ${PRACTICE.length}`,
           main: PRACTICE[this.practiceStep() - 1].text,
+          sub: PRACTICE[this.practiceStep() - 1].detail ?? '',
         };
       case 'deck':
         return this.deckView();
@@ -95,7 +111,7 @@ export class GameService {
       case 'practice':
         return {
           kind: 'tip',
-          text: 'Learn the gestures on practice cards. Your deck is waiting.',
+          text: PRACTICE_TIP,
           canSkipPractice: true,
         };
       case 'deck': {
@@ -107,7 +123,10 @@ export class GameService {
         return {
           kind: 'progress',
           fills: [fill(1), fill(2), fill(3)],
-          label: step.kind === 'level' ? 'Tap to flip' : `${index} of ${total}`,
+          label:
+            step.kind === 'level'
+              ? `Level ${level} of ${LEVEL_IDS.length}`
+              : `${index} of ${total}`,
         };
       }
     }
@@ -208,7 +227,6 @@ export class GameService {
     if (stepNumber === PRACTICE.length)
       return this.move('left', 'rise', () => this.finishPractice());
     const advance = () => this.practiceStep.set(stepNumber + 1);
-    if (gesture === 'tap' && stepNumber === 1) return this.move('flip', 'flip', advance);
     if (gesture === 'back') return this.move('right', 'from-left', advance);
     if (gesture === 'skip') return this.move('up', 'rise', advance);
     return this.move('left', 'rise', advance);
@@ -244,16 +262,26 @@ export class GameService {
 
   private deckView(): CardView {
     const step = this.currentStep();
-    const base = { headLeft: '', headRight: '', sub: '', footer: DECK_NAME, offerBurn: false };
+    const base = {
+      headLeft: '',
+      headRight: '',
+      kicker: '',
+      sub: '',
+      cta: '',
+      footer: DECK_NAME,
+      offerBurn: false,
+    };
     if (step.kind === 'level') {
       const level = LEVELS[step.level];
       return {
         ...base,
-        look: 'red',
+        look: 'level',
         layout: 'level',
-        headLeft: `Level ${step.level} of ${LEVEL_IDS.length}`,
+        kicker: `Level ${step.level}`,
         main: level.name,
         sub: level.description,
+        cta: step.level === 1 ? 'Tap to begin' : 'Tap to go deeper',
+        footer: '',
       };
     }
     if (step.kind === 'end') {
