@@ -17,7 +17,7 @@ const PAD_X = 26;
 const PAD_Y = 22;
 
 /** Shown faintly on the empty paper. */
-const PROMPT = "I'm leaving behind...";
+const PROMPT = 'type here';
 
 /**
  * "Leave it behind": type something on a sheet of paper and watch it burn.
@@ -35,8 +35,7 @@ const PROMPT = "I'm leaving behind...";
     <canvas #glfire class="fire" aria-hidden="true"></canvas>
     <canvas #fire class="fire" aria-hidden="true"></canvas>
     @if (stage() !== 'done') {
-      <h2 id="burn-title">Leave it behind</h2>
-      <p class="note-hint">never saved, never sent</p>
+      <h2 id="burn-title">I'm leaving behind...</h2>
       <div class="sheet" #sheet [class.hidden]="stage() === 'burning'">
         <div class="mirror" #mirror aria-hidden="true"></div>
         <textarea
@@ -53,6 +52,9 @@ const PROMPT = "I'm leaving behind...";
           [disabled]="stage() === 'burning'"
         ></textarea>
       </div>
+      <p class="privacy" [class.hidden]="stage() === 'burning'">
+        100% private. nothing is saved or sent.
+      </p>
       <div class="buttons" [class.hidden]="stage() === 'burning'">
         <button
           type="button"
@@ -104,10 +106,10 @@ const PROMPT = "I'm leaving behind...";
       font-size: 14px;
       color: #bdb0a3;
     }
-    .note-hint {
-      margin: 6px 0 0;
+    .privacy {
+      margin: -4px 0 16px;
       font-size: 13px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
     }
     .fire {
       position: absolute;
@@ -273,7 +275,8 @@ export class BurnRitual {
     mirror.style.fontFamily = 'var(--note-font)';
     // While the paper is empty, fit the prompt instead, so all of it shows.
     const shown = this.text() || PROMPT;
-    this.layout = layoutNote(mirror, shown, room, undefined, undefined, spacing);
+    // The empty prompt stays modest in size; real notes can use the full range.
+    this.layout = layoutNote(mirror, shown, room, undefined, this.text() ? undefined : 34, spacing);
     if (!this.text()) this.layout = { ...this.layout, lines: [] };
     this.fontPx.set(this.layout.fontPx);
     this.boxHeight.set(Math.round(this.layout.heightPx));
