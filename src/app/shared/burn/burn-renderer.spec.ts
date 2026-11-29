@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { makeNoise, wrapText } from './burn-renderer';
+import { burnProgress, makeNoise, wrapText } from './burn-renderer';
 
 const byLength = (s: string) => s.length;
 
@@ -27,5 +27,13 @@ describe('makeNoise', () => {
       expect(v).toBeGreaterThanOrEqual(0);
       expect(v).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+describe('burnProgress', () => {
+  it('starts slowly and ends with the whole sheet burnt', () => {
+    expect(burnProgress(0)).toBeLessThan(0);
+    expect(burnProgress(0.2) - burnProgress(0)).toBeLessThan(burnProgress(1) - burnProgress(0.8));
+    expect(burnProgress(1)).toBeGreaterThan(1.1);
   });
 });

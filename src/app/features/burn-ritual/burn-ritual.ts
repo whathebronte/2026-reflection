@@ -42,7 +42,7 @@ const FONT = "'Inter Variable', Inter, system-ui, sans-serif";
           [disabled]="stage() === 'burning'"
         ></textarea>
       </div>
-      <div class="buttons">
+      <div class="buttons" [class.hidden]="stage() === 'burning'">
         <button
           type="button"
           class="primary"
@@ -55,7 +55,9 @@ const FONT = "'Inter Variable', Inter, system-ui, sans-serif";
           Back to the cards
         </button>
       </div>
-      <p class="small">Burning real paper? Do it over a sink or a fire-safe bowl.</p>
+      <p class="small" [class.hidden]="stage() === 'burning'">
+        Burning real paper? Do it over a sink or a fire-safe bowl.
+      </p>
     } @else {
       <div class="done">
         <h2 id="burn-title">It's gone.</h2>
@@ -113,7 +115,7 @@ const FONT = "'Inter Variable', Inter, system-ui, sans-serif";
       background-position: 0 6px;
       box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.7);
     }
-    .sheet.hidden {
+    .hidden {
       visibility: hidden;
     }
     textarea {
@@ -179,6 +181,13 @@ const FONT = "'Inter Variable', Inter, system-ui, sans-serif";
       align-items: center;
       justify-content: center;
       gap: 6px;
+      animation: fade-in 1.2s ease-out both;
+    }
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
     }
     .done .buttons {
       margin-top: 18px;

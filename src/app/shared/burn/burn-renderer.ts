@@ -1,10 +1,14 @@
 /**
  * Draws a sheet of paper with the player's words on it, then burns it away.
  *
- * How it looks real: every pixel of the paper gets a "burn time" from its distance to the
- * point where the flame starts plus some random noise, so the edge creeps in an uneven line.
- * Just ahead of the edge the paper browns and chars, at the edge it glows, and behind it the
- * paper is gone. Flames, sparks and smoke are small particles spawned along that edge.
+ * How it looks real:
+ * - Every pixel gets a "burn time" from its distance to where the flame starts, plus smooth
+ *   random noise, so the burning edge creeps in an uneven, natural line.
+ * - Ahead of the edge the paper browns from the heat, then chars black. The edge itself glows
+ *   and flickers, and behind it a ragged grey ash fringe crumbles away.
+ * - Flames (tongue-shaped, white-hot at the core), sparks, flakes of ash and smoke rise from
+ *   the edge, and the fire throws a warm flickering light onto the dark screen around it.
+ * - It starts slowly, like a flame taking hold, then speeds up.
  *
  * Nothing typed here is stored or sent anywhere; it only exists inside the canvas.
  */
@@ -16,8 +20,10 @@ export interface Box {
   height: number;
 }
 
+type ParticleKind = 'flame' | 'spark' | 'ash' | 'smoke';
+
 interface Particle {
-  kind: 'flame' | 'ember' | 'smoke';
+  kind: ParticleKind;
   x: number;
   y: number;
   vx: number;
@@ -25,14 +31,16 @@ interface Particle {
   age: number;
   life: number;
   size: number;
-  wobble: number;
+  spin: number;
+  angle: number;
+  seed: number;
 }
 
 const PAPER = '#fbf6ec';
 const RULE = 'rgba(60,90,160,.18)';
 const INK = '#23305e';
-const DURATION_MS = 4800;
-const MAX_PARTICLES = 280;
+const DURATION_MS = 6400;
+const MAX_PARTICLES = 340;
 
 /** Splits text into lines that fit `maxWidth`, keeping the writer's own line breaks. */
 export function wrapText(text: string, maxWidth: number, measure: (s: string) => number): string[] {
@@ -75,6 +83,12 @@ export function makeNoise(random: () => number = Math.random): (x: number, y: nu
     layer(x * 4.3 + 1, y * 4.3 + 9) * 0.15;
 }
 
+/** How far the burning edge has travelled: slow while the flame takes hold, then faster. */
+export function burnProgress(t: number): number {
+  const clamped = Math.min(1, Math.max(0, t));
+  return -0.06 + Math.pow(clamped, 1.55) * 1.22;
+}
+
 export class BurnRenderer {
   private frame = 0;
 
@@ -101,7 +115,9 @@ export class BurnRenderer {
     const pw = Math.round(paper.width * scale);
     const ph = Math.round(paper.height * scale);
     const source = this.paintPaper(pw, ph, scale, text, font);
-    const field = this.burnField(pw, ph, scale);
+    const ignite = { x: pw * (0.25 + Math.random() * 0.5), y: ph * 1.02 };
+    const field = this.burnField(pw, ph, scale, ignite);
+    const grain = new Float32Array(pw * ph).map(() => Math.random());
 
     const layer = document.createElement('canvas');
     layer.width = pw;
@@ -112,19 +128,37 @@ export class BurnRenderer {
     const out = image.data;
     const particles: Particle[] = [];
     const start = performance.now();
+    const light = { x: px + ignite.x, y: py + ph, strength: 0 };
+
+    try {
+      navigator.vibrate?.(25);
+    } catch {
+      // Vibration is a nice extra; ignore phones that don't support it.
+    }
 
     return new Promise((resolve) => {
       const tick = (now: number) => {
-        const t = Math.min(1, (now - start) / DURATION_MS);
-        const front = -0.04 + Math.pow(t, 1.2) * 1.17;
-        this.shadePaper(field, source, out, front);
+        const elapsed = now - start;
+        const t = Math.min(1, elapsed / DURATION_MS);
+        const front = burnProgress(t);
+        const time = elapsed / 1000;
+
+        this.shadePaper(field, grain, source, out, front, time);
         layerCtx.putImageData(image, 0, 0);
+
+        if (front < 1.06) this.spawn(particles, field, front, pw, px, py, scale);
+        this.step(particles, scale, time);
+        this.trackLight(light, particles);
+
         ctx.globalCompositeOperation = 'source-over';
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        this.drawFirelight(ctx, light, time, canvas.width, canvas.height, 0.26);
+        ctx.globalCompositeOperation = 'source-over';
         ctx.drawImage(layer, px, py);
-        if (front < 1.03) this.spawn(particles, field, front, pw, px, py, scale);
-        this.step(particles, scale);
-        this.drawParticles(ctx, particles);
+        this.drawSmokeAndAsh(ctx, particles);
+        this.drawFire(ctx, particles, time);
+        this.drawFirelight(ctx, light, time, canvas.width, canvas.height, 0.1);
+
         if (t >= 1 && particles.length === 0) {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           this.frame = 0;
@@ -157,8 +191,9 @@ export class BurnRenderer {
     p.fillStyle = PAPER;
     p.fillRect(0, 0, w, h);
     p.fillStyle = RULE;
-    for (let y = (6 + 31) * scale; y < h; y += 32 * scale)
+    for (let y = (6 + 31) * scale; y < h; y += 32 * scale) {
       p.fillRect(0, Math.round(y), w, Math.max(1, Math.round(scale)));
+    }
     p.fillStyle = INK;
     p.font = `500 ${18 * scale}px ${font}`;
     wrapText(text, w - 36 * scale, (s) => p.measureText(s).width).forEach((line, i) =>
@@ -167,20 +202,23 @@ export class BurnRenderer {
     return p.getImageData(0, 0, w, h).data;
   }
 
-  /** 0 burns first, 1 burns last. The flame starts somewhere along the bottom edge. */
-  private burnField(w: number, h: number, scale: number): Float32Array {
+  /** 0 burns first, 1 burns last. */
+  private burnField(
+    w: number,
+    h: number,
+    scale: number,
+    ignite: { x: number; y: number },
+  ): Float32Array {
     const field = new Float32Array(w * h);
     const noise = makeNoise();
-    const ix = w * (0.25 + Math.random() * 0.5);
-    const iy = h * 1.03;
     const maxDist = Math.hypot(w, h);
     let min = Infinity;
     let max = -Infinity;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const v =
-          (Math.hypot(x - ix, y - iy) / maxDist) * 0.72 +
-          noise(x / (38 * scale), y / (38 * scale)) * 0.34;
+          (Math.hypot(x - ignite.x, y - ignite.y) / maxDist) * 0.7 +
+          noise(x / (34 * scale), y / (34 * scale)) * 0.36;
         field[y * w + x] = v;
         if (v < min) min = v;
         if (v > max) max = v;
@@ -192,47 +230,68 @@ export class BurnRenderer {
 
   private shadePaper(
     field: Float32Array,
+    grain: Float32Array,
     src: Uint8ClampedArray,
     out: Uint8ClampedArray,
     front: number,
+    time: number,
   ): void {
     for (let i = 0, j = 0; i < field.length; i++, j += 4) {
       const e = field[i] - front;
-      if (e < -0.03) {
+      const g = grain[i];
+      if (e < -0.045) {
         out[j + 3] = 0;
         continue;
       }
       let r = src[j];
-      let g = src[j + 1];
+      let gr = src[j + 1];
       let b = src[j + 2];
       let a = 255;
-      if (e < 0) {
-        // Glowing edge
-        const k = (e + 0.03) / 0.03;
-        r = 255;
-        g = 70 + 150 * k;
-        b = 10 + 60 * k * k;
-        a = Math.round(255 * (0.25 + 0.75 * k));
-      } else if (e < 0.05) {
-        // Charred band, with a hot rim right at the edge
-        const k = Math.pow(1 - e / 0.05, 1.3);
-        r += (32 - r) * k;
-        g += (20 - g) * k;
-        b += (12 - b) * k;
-        if (e < 0.01) {
-          const heat = 1 - e / 0.01;
-          r += (255 - r) * heat * 0.75;
-          g += (120 - g) * heat * 0.55;
+      if (e < -0.02) {
+        // Ragged grey ash, crumbling away unevenly
+        if (g > 0.5 + (e + 0.045) * 14) {
+          out[j + 3] = 0;
+          continue;
         }
-      } else if (e < 0.11) {
-        // Browning from the heat
-        const k = ((0.11 - e) / 0.06) * 0.5;
+        const k = (e + 0.045) / 0.025;
+        r = 40 - 12 * g;
+        gr = 35 - 10 * g;
+        b = 31 - 9 * g;
+        a = Math.round(230 * k);
+      } else if (e < 0) {
+        // Glowing ember edge, flickering pixel by pixel, with dark specks
+        const k = (e + 0.02) / 0.02;
+        const flicker = 0.72 + 0.28 * Math.sin(time * 11 + g * 40);
+        if (g < 0.12) {
+          r = 60;
+          gr = 30;
+          b = 18;
+        } else {
+          r = 255 * (0.85 + 0.15 * flicker);
+          gr = (45 + 125 * k) * flicker;
+          b = (8 + 32 * k * k) * flicker;
+        }
+      } else if (e < 0.05) {
+        // Charred black band, with a red-hot rim right at the edge
+        const k = Math.pow(1 - e / 0.05, 0.9);
+        r += (20 - r) * k;
+        gr += (12 - gr) * k;
+        b += (8 - b) * k;
+        if (e < 0.009) {
+          const heat = (1 - e / 0.009) * (0.7 + 0.3 * Math.sin(time * 9 + g * 30));
+          r += (255 - r) * heat * 0.8;
+          gr += (120 - gr) * heat * 0.55;
+          b += (30 - b) * heat * 0.3;
+        }
+      } else if (e < 0.17) {
+        // Browning and scorching from the heat ahead of the flame
+        const k = Math.pow((0.17 - e) / 0.12, 1.4) * 0.8;
         r += (150 - r) * k;
-        g += (102 - g) * k;
-        b += (58 - b) * k;
+        gr += (96 - gr) * k;
+        b += (48 - b) * k;
       }
       out[j] = r;
-      out[j + 1] = g;
+      out[j + 1] = gr;
       out[j + 2] = b;
       out[j + 3] = a;
     }
@@ -247,90 +306,184 @@ export class BurnRenderer {
     py: number,
     s: number,
   ): void {
-    for (let n = 0; n < 700 && list.length < MAX_PARTICLES; n++) {
+    for (let n = 0; n < 900 && list.length < MAX_PARTICLES; n++) {
       const i = (Math.random() * field.length) | 0;
       const e = field[i] - front;
-      if (e <= -0.012 || e >= 0.006) continue;
+      if (e <= -0.02 || e >= 0.008) continue;
       const x = px + (i % pw);
       const y = py + ((i / pw) | 0);
       const roll = Math.random();
+      const base = { x, y, age: 0, angle: Math.random() * Math.PI * 2, seed: Math.random() * 10 };
       const spread = (k: number) => (Math.random() - 0.5) * k * s;
-      if (roll < 0.8) {
+      if (roll < 0.74) {
         list.push({
+          ...base,
           kind: 'flame',
-          x,
-          y,
-          vx: spread(0.5),
-          vy: -(0.8 + Math.random() * 1.5) * s,
-          age: 0,
-          life: 26 + Math.random() * 26,
-          size: (7 + Math.random() * 10) * s,
-          wobble: 0,
+          vx: spread(0.4),
+          vy: -(0.4 + Math.random() * 0.8) * s,
+          life: 22 + Math.random() * 26,
+          size: (6 + Math.random() * 11) * s,
+          spin: 0,
+        });
+      } else if (roll < 0.86) {
+        list.push({
+          ...base,
+          kind: 'spark',
+          vx: spread(1.2),
+          vy: -(1 + Math.random() * 2.2) * s,
+          life: 50 + Math.random() * 70,
+          size: (0.8 + Math.random() * 1.4) * s,
+          spin: 0,
         });
       } else if (roll < 0.95) {
         list.push({
-          kind: 'ember',
-          x,
-          y,
-          vx: spread(0.9),
-          vy: -(0.7 + Math.random() * 1.7) * s,
-          age: 0,
-          life: 60 + Math.random() * 80,
-          size: (1 + Math.random() * 1.5) * s,
-          wobble: Math.random() * 6,
+          ...base,
+          kind: 'ash',
+          vx: spread(0.6),
+          vy: -(0.3 + Math.random() * 0.9) * s,
+          life: 120 + Math.random() * 90,
+          size: (2 + Math.random() * 4) * s,
+          spin: (Math.random() - 0.5) * 0.12,
         });
       } else {
         list.push({
+          ...base,
           kind: 'smoke',
-          x,
-          y,
           vx: spread(0.3),
-          vy: -(0.4 + Math.random() * 0.6) * s,
-          age: 0,
-          life: 110 + Math.random() * 70,
-          size: (10 + Math.random() * 12) * s,
-          wobble: 0,
+          vy: -(0.35 + Math.random() * 0.5) * s,
+          life: 140 + Math.random() * 80,
+          size: (12 + Math.random() * 14) * s,
+          spin: 0,
         });
       }
     }
   }
 
-  private step(list: Particle[], s: number): void {
+  private step(list: Particle[], s: number, time: number): void {
+    const wind = Math.sin(time * 0.7) * 0.18 * s;
     for (let i = list.length - 1; i >= 0; i--) {
       const q = list[i];
       q.age++;
-      q.x += q.vx + (q.kind === 'ember' ? Math.sin(q.age * 0.12 + q.wobble) * 0.4 * s : 0);
+      q.angle += q.spin;
+      if (q.kind === 'flame') {
+        q.vy -= 0.01 * s;
+        q.x += q.vx + Math.sin(q.age * 0.35 + q.seed) * 0.35 * s;
+      } else if (q.kind === 'spark') {
+        q.x += q.vx + Math.sin(q.age * 0.14 + q.seed) * 0.5 * s;
+      } else if (q.kind === 'ash') {
+        q.vy *= 0.994;
+        q.x += q.vx + wind + Math.sin(q.age * 0.05 + q.seed) * 0.6 * s;
+      } else {
+        q.x += q.vx + wind;
+      }
       q.y += q.vy;
-      if (q.kind === 'flame') q.vy -= 0.012 * s;
       if (q.age > q.life) list.splice(i, 1);
     }
   }
 
-  private drawParticles(ctx: CanvasRenderingContext2D, list: readonly Particle[]): void {
+  /** The firelight follows where the flames are and swells with how many there are. */
+  private trackLight(
+    light: { x: number; y: number; strength: number },
+    list: readonly Particle[],
+  ): void {
+    let sx = 0;
+    let sy = 0;
+    let n = 0;
+    for (const q of list) {
+      if (q.kind !== 'flame') continue;
+      sx += q.x;
+      sy += q.y;
+      n++;
+    }
+    const target = Math.min(1, n / 120);
+    light.strength += (target - light.strength) * 0.08;
+    if (n) {
+      light.x += (sx / n - light.x) * 0.1;
+      light.y += (sy / n - light.y) * 0.1;
+    }
+  }
+
+  private drawFirelight(
+    ctx: CanvasRenderingContext2D,
+    light: { x: number; y: number; strength: number },
+    time: number,
+    w: number,
+    h: number,
+    alpha: number,
+  ): void {
+    if (light.strength < 0.01) return;
+    const flicker = 0.85 + 0.15 * Math.sin(time * 17) * Math.sin(time * 7.3);
+    const radius = Math.max(w, h) * 0.75;
+    const grad = ctx.createRadialGradient(light.x, light.y, 0, light.x, light.y, radius);
+    const a = alpha * light.strength * flicker;
+    grad.addColorStop(0, `rgba(255,140,50,${a})`);
+    grad.addColorStop(0.35, `rgba(220,80,20,${a * 0.45})`);
+    grad.addColorStop(1, 'rgba(120,30,0,0)');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  private drawSmokeAndAsh(ctx: CanvasRenderingContext2D, list: readonly Particle[]): void {
     ctx.globalCompositeOperation = 'source-over';
     for (const q of list) {
-      if (q.kind !== 'smoke') continue;
       const f = q.age / q.life;
-      ctx.fillStyle = `rgba(150,138,128,${0.09 * (1 - f)})`;
-      ctx.beginPath();
-      ctx.arc(q.x, q.y, q.size * (1 + f * 2.2), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'lighter';
-    for (const q of list) {
-      const f = q.age / q.life;
-      if (q.kind === 'flame') {
-        const r = q.size * (1 - f * 0.7);
+      if (q.kind === 'smoke') {
+        const fadeIn = Math.min(1, f * 4);
+        const r = q.size * (1 + f * 2.6);
+        const a = 0.07 * (1 - f) * fadeIn;
         const grad = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
-        grad.addColorStop(0, `rgba(255,236,170,${0.85 * (1 - f)})`);
-        grad.addColorStop(0.45, `rgba(255,132,28,${0.5 * (1 - f)})`);
-        grad.addColorStop(1, 'rgba(190,40,0,0)');
+        grad.addColorStop(0, `rgba(130,118,108,${a})`);
+        grad.addColorStop(1, 'rgba(130,118,108,0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
         ctx.fill();
-      } else if (q.kind === 'ember') {
-        ctx.fillStyle = `rgba(255,${(150 + Math.random() * 60) | 0},60,${1 - f})`;
+      } else if (q.kind === 'ash') {
+        // A curled flake of burnt paper, glowing at first, then grey
+        const glow = Math.max(0, 1 - f * 3);
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.rotate(q.angle);
+        ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.sin(q.age * 0.08 + q.seed)));
+        ctx.fillStyle = `rgba(${48 + 160 * glow},${42 + 50 * glow},${38},${0.85 * (1 - f * f)})`;
+        ctx.beginPath();
+        ctx.moveTo(-q.size, -q.size * 0.4);
+        ctx.lineTo(q.size * 0.6, -q.size * 0.7);
+        ctx.lineTo(q.size, q.size * 0.5);
+        ctx.lineTo(-q.size * 0.4, q.size * 0.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  private drawFire(ctx: CanvasRenderingContext2D, list: readonly Particle[], time: number): void {
+    ctx.globalCompositeOperation = 'lighter';
+    for (const q of list) {
+      const f = q.age / q.life;
+      if (q.kind === 'flame') {
+        // Tongue of flame: grows quickly, then shrinks as it rises and cools
+        const life = Math.sin(Math.PI * Math.min(1, f * 1.15));
+        const r = q.size * (0.45 + 0.75 * life);
+        const flicker = 0.8 + 0.2 * Math.sin(time * 20 + q.seed * 3);
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        ctx.scale(0.75, 1.7);
+        const grad = ctx.createRadialGradient(0, r * 0.25, 0, 0, 0, r);
+        grad.addColorStop(0, `rgba(255,248,210,${0.9 * (1 - f) * flicker})`);
+        grad.addColorStop(0.3, `rgba(255,190,70,${0.7 * (1 - f) * flicker})`);
+        grad.addColorStop(0.65, `rgba(240,90,20,${0.4 * (1 - f)})`);
+        grad.addColorStop(1, 'rgba(160,30,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (q.kind === 'spark') {
+        const a = (1 - f) * (0.6 + 0.4 * Math.sin(q.age * 0.6 + q.seed));
+        ctx.fillStyle = `rgba(255,${(170 + 60 * (1 - f)) | 0},80,${a})`;
         ctx.beginPath();
         ctx.arc(q.x, q.y, q.size, 0, Math.PI * 2);
         ctx.fill();
