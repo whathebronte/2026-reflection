@@ -12,6 +12,7 @@ import { LevelId, PlayMode } from '../../models/card';
 import { Gesture, Move } from '../../models/game';
 import { GameService } from '../../services/game';
 import { SwipeCard } from '../../shared/swipe-card';
+import { ScreenWake } from '../../shared/wake-lock';
 import { CardFace } from './card-face';
 import { GameFooter } from './game-footer';
 import { OptionsMenu } from './options-menu';
@@ -60,7 +61,12 @@ export class Game {
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.toastTimer));
+    const wake = new ScreenWake();
+    wake.start();
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.toastTimer);
+      wake.stop();
+    });
   }
 
   /** Plays a move: card leaves, the game updates, the next card arrives. */
