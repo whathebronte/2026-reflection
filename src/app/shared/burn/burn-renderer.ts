@@ -36,6 +36,8 @@ interface Particle {
   seed: number;
 }
 
+import { FireShader } from './fire-shader';
+
 const PAPER = '#fbf6ec';
 const RULE = 'rgba(60,90,160,.18)';
 const INK = '#23305e';
@@ -102,6 +104,7 @@ export class BurnRenderer {
     paper: Box,
     text: string,
     font: string,
+    glCanvas?: HTMLCanvasElement,
   ): Promise<void> {
     this.cancel();
     const scale = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -114,7 +117,8 @@ export class BurnRenderer {
     const py = Math.round((paper.top - area.top) * scale);
     const pw = Math.round(paper.width * scale);
     const ph = Math.round(paper.height * scale);
-    const source = this.paintPaper(pw, ph, scale, text, font);
+    const painted = this.paintPaper(pw, ph, scale, text, font);
+    const source = painted.data;
     const ignite = { x: pw * (0.25 + Math.random() * 0.5), y: ph * 1.02 };
     const field = this.burnField(pw, ph, scale, ignite);
     const grain = new Float32Array(pw * ph).map(() => Math.random());
@@ -136,6 +140,25 @@ export class BurnRenderer {
       // Vibration is a nice extra; ignore phones that don't support it.
     }
 
+    if (glCanvas) {
+      glCanvas.width = canvas.width;
+      glCanvas.height = canvas.height;
+      const shader = new FireShader();
+      if (shader.init(glCanvas)) {
+        shader.load(painted.canvas, field, pw, ph);
+        return this.burnWithShader(
+          shader,
+          glCanvas,
+          canvas,
+          ctx,
+          field,
+          { px, py, pw, ph },
+          scale,
+          light,
+        );
+      }
+    }
+
     return new Promise((resolve) => {
       const tick = (now: number) => {
         const elapsed = now - start;
@@ -146,7 +169,7 @@ export class BurnRenderer {
         this.shadePaper(field, grain, source, out, front, time);
         layerCtx.putImageData(image, 0, 0);
 
-        if (front < 1.06) this.spawn(particles, field, front, pw, px, py, scale);
+        if (front < 1.06) this.spawn(particles, field, front, pw, px, py, scale, true);
         this.step(particles, scale, time);
         this.trackLight(light, particles);
 
@@ -171,6 +194,55 @@ export class BurnRenderer {
     });
   }
 
+  /** The WebGL version: paper and flames on the graphics chip, sparks/ash/smoke drawn on top. */
+  private burnWithShader(
+    shader: FireShader,
+    glCanvas: HTMLCanvasElement,
+    canvas: HTMLCanvasElement,
+    ctx: CanvasRenderingContext2D,
+    field: Float32Array,
+    rect: { px: number; py: number; pw: number; ph: number },
+    scale: number,
+    light: { x: number; y: number; strength: number },
+  ): Promise<void> {
+    const particles: Particle[] = [];
+    const start = performance.now();
+    const paper = { x: rect.px, y: rect.py, w: rect.pw, h: rect.ph };
+    return new Promise((resolve) => {
+      const tick = (now: number) => {
+        const elapsed = now - start;
+        const t = Math.min(1, elapsed / DURATION_MS);
+        const progress = burnProgress(t);
+        const time = elapsed / 1000;
+        const edge =
+          progress < 1.06
+            ? this.spawn(particles, field, progress, rect.pw, rect.px, rect.py, scale, false)
+            : { x: 0, y: 0, hits: 0 };
+        this.step(particles, scale, time);
+        light.strength += (Math.min(1, edge.hits / 18) - light.strength) * 0.08;
+        if (edge.hits) {
+          light.x += (edge.x - light.x) * 0.1;
+          light.y += (edge.y - 40 * scale - light.y) * 0.1;
+        }
+        shader.draw(glCanvas, paper, scale, { progress, time, light });
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        this.drawSmokeAndAsh(ctx, particles);
+        this.drawFire(ctx, particles, time);
+        if (t >= 1 && particles.length === 0 && light.strength < 0.02) {
+          shader.clear();
+          shader.dispose();
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          this.frame = 0;
+          resolve();
+          return;
+        }
+        this.frame = requestAnimationFrame(tick);
+      };
+      this.frame = requestAnimationFrame(tick);
+    });
+  }
+
   cancel(): void {
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
@@ -182,12 +254,12 @@ export class BurnRenderer {
     scale: number,
     text: string,
     font: string,
-  ): Uint8ClampedArray {
+  ): { canvas: HTMLCanvasElement; data: Uint8ClampedArray } {
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
     const p = c.getContext('2d');
-    if (!p) return new Uint8ClampedArray(w * h * 4);
+    if (!p) return { canvas: c, data: new Uint8ClampedArray(w * h * 4) };
     p.fillStyle = PAPER;
     p.fillRect(0, 0, w, h);
     p.fillStyle = RULE;
@@ -199,7 +271,7 @@ export class BurnRenderer {
     wrapText(text, w - 36 * scale, (s) => p.measureText(s).width).forEach((line, i) =>
       p.fillText(line, 18 * scale, (6 + 22 + 32 * i) * scale),
     );
-    return p.getImageData(0, 0, w, h).data;
+    return { canvas: c, data: p.getImageData(0, 0, w, h).data };
   }
 
   /** 0 burns first, 1 burns last. */
@@ -297,6 +369,10 @@ export class BurnRenderer {
     }
   }
 
+  /**
+   * Adds sparks, ash and smoke (and, without WebGL, flame sprites) along the burning edge.
+   * Also returns roughly where the edge is and how long it is, to steer the firelight.
+   */
   private spawn(
     list: Particle[],
     field: Float32Array,
@@ -305,14 +381,22 @@ export class BurnRenderer {
     px: number,
     py: number,
     s: number,
-  ): void {
-    for (let n = 0; n < 900 && list.length < MAX_PARTICLES; n++) {
+    withFlames: boolean,
+  ): { x: number; y: number; hits: number } {
+    let sx = 0;
+    let sy = 0;
+    let hits = 0;
+    for (let n = 0; n < 900; n++) {
       const i = (Math.random() * field.length) | 0;
       const e = field[i] - front;
       if (e <= -0.02 || e >= 0.008) continue;
       const x = px + (i % pw);
       const y = py + ((i / pw) | 0);
-      const roll = Math.random();
+      sx += x;
+      sy += y;
+      hits++;
+      if (list.length >= MAX_PARTICLES || (!withFlames && Math.random() > 0.3)) continue;
+      const roll = withFlames ? Math.random() : 0.74 + Math.random() * 0.26;
       const base = { x, y, age: 0, angle: Math.random() * Math.PI * 2, seed: Math.random() * 10 };
       const spread = (k: number) => (Math.random() - 0.5) * k * s;
       if (roll < 0.74) {
@@ -357,6 +441,7 @@ export class BurnRenderer {
         });
       }
     }
+    return hits ? { x: sx / hits, y: sy / hits, hits } : { x: 0, y: 0, hits: 0 };
   }
 
   private step(list: Particle[], s: number, time: number): void {
@@ -431,10 +516,10 @@ export class BurnRenderer {
       if (q.kind === 'smoke') {
         const fadeIn = Math.min(1, f * 4);
         const r = q.size * (1 + f * 2.6);
-        const a = 0.07 * (1 - f) * fadeIn;
+        const a = 0.06 * (1 - f) * fadeIn;
         const grad = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
-        grad.addColorStop(0, `rgba(130,118,108,${a})`);
-        grad.addColorStop(1, 'rgba(130,118,108,0)');
+        grad.addColorStop(0, `rgba(70,60,54,${a})`);
+        grad.addColorStop(1, 'rgba(70,60,54,0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(q.x, q.y, r, 0, Math.PI * 2);

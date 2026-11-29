@@ -25,6 +25,7 @@ const FONT = "'Inter Variable', Inter, system-ui, sans-serif";
     '(keydown.escape)': 'close()',
   },
   template: `
+    <canvas #glfire class="fire" aria-hidden="true"></canvas>
     <canvas #fire class="fire" aria-hidden="true"></canvas>
     @if (stage() !== 'done') {
       <h2 id="burn-title">Leave it behind</h2>
@@ -199,6 +200,7 @@ export class BurnRitual {
   protected readonly stage = signal<'write' | 'burning' | 'done'>('write');
   protected readonly text = signal('');
   private readonly fire = viewChild.required<ElementRef<HTMLCanvasElement>>('fire');
+  private readonly glFire = viewChild.required<ElementRef<HTMLCanvasElement>>('glfire');
   private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
   private readonly words = viewChild<ElementRef<HTMLTextAreaElement>>('words');
   private readonly host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
@@ -220,7 +222,14 @@ export class BurnRitual {
       await new Promise((r) => setTimeout(r, 400));
     } else {
       await document.fonts?.load(`500 18px ${FONT}`).catch(() => undefined);
-      await this.renderer.burn(this.fire().nativeElement, area, paper, words, FONT);
+      await this.renderer.burn(
+        this.fire().nativeElement,
+        area,
+        paper,
+        words,
+        FONT,
+        this.glFire().nativeElement,
+      );
     }
     this.text.set('');
     this.stage.set('done');
