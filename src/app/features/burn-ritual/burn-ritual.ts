@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { BurnRenderer } from '../../shared/burn/burn-renderer';
 import { tick } from '../../shared/haptics';
+import { isNoteFontReady, loadNoteFont } from '../../shared/note-font';
 import { LINE_HEIGHT, NoteLayout, cleanNote, layoutNote } from '../../shared/burn/note-layout';
 
 /** Sizes of the paper's padding, in CSS pixels. */
@@ -49,6 +50,7 @@ const PROMPT = 'type here';
           aria-label="The thing you want to leave behind"
           [placeholder]="prompt"
           [value]="text()"
+          [class.waiting]="!fontReady()"
           [style.font-size.px]="fontPx()"
           [style.height.px]="boxHeight()"
           (input)="onInput(words.value)"
@@ -183,6 +185,12 @@ const PROMPT = 'type here';
       outline: none;
       overflow: hidden;
     }
+    textarea {
+      transition: opacity 0.18s ease-out;
+    }
+    textarea.waiting {
+      opacity: 0;
+    }
     textarea::placeholder {
       color: rgba(35, 48, 94, 0.4);
     }
@@ -261,6 +269,8 @@ export class BurnRitual {
   private readonly mirror = viewChild<ElementRef<HTMLElement>>('mirror');
   private readonly renderer = new BurnRenderer();
   /** Size of the handwriting, which shrinks as the note gets longer. */
+  /** False until the handwriting is loaded, so the paper never shows the wrong font. */
+  protected readonly fontReady = signal(isNoteFontReady());
   protected readonly fontPx = signal(40);
   protected readonly boxHeight = signal(Math.round(40 * LINE_HEIGHT));
   private layout: NoteLayout | null = null;
@@ -273,9 +283,12 @@ export class BurnRitual {
       this.text();
       this.fit();
     });
-    afterNextRender(() => {
-      document.fonts?.ready.then(() => this.fit()).catch(() => undefined);
-    });
+    if (!this.fontReady()) {
+      void loadNoteFont().then(() => {
+        this.fontReady.set(true);
+        this.fit();
+      });
+    }
   }
 
   protected onInput(value: string): void {

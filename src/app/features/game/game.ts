@@ -2,6 +2,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -11,6 +12,7 @@ import { BurnRitual } from '../burn-ritual/burn-ritual';
 import { LevelId, PlayMode } from '../../models/card';
 import { Gesture, Move } from '../../models/game';
 import { GameService } from '../../services/game';
+import { loadNoteFont } from '../../shared/note-font';
 import { SwipeCard } from '../../shared/swipe-card';
 import { ScreenWake } from '../../shared/wake-lock';
 import { CardFace } from './card-face';
@@ -73,6 +75,8 @@ export class Game {
   constructor() {
     const wake = new ScreenWake();
     wake.start();
+    // Fetch the burn paper's handwriting in the background, long before anyone reaches it.
+    afterNextRender(() => this.warmUp());
     // On a fresh start, the cards are dealt out. A game already in progress opens straight away.
     if (this.game.screen() === 'welcome' && !prefersReducedMotion()) {
       this.dealing.set(true);
@@ -83,6 +87,13 @@ export class Game {
       clearTimeout(this.dealTimer);
       wake.stop();
     });
+  }
+
+  /** Starts downloading the handwriting once the first screen has settled. */
+  private warmUp(): void {
+    const start = (): void => void loadNoteFont();
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(start, { timeout: 4000 });
+    else setTimeout(start, 2000);
   }
 
   /** Plays a move: card leaves, the game updates, the next card arrives. */
