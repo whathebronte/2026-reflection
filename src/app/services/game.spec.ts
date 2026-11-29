@@ -113,6 +113,17 @@ describe('GameService', () => {
     expect(game.currentStep().kind).toBe('end');
   });
 
+  it('jumps to the final card from the menu and undo comes back', () => {
+    reachDeck();
+    gesture('tap');
+    const where = game.position();
+    play(game.jumpToFinalCard());
+    const step = game.currentStep();
+    expect(step.kind === 'card' && step.card.id).toBe('l3-wild-burn');
+    gesture('back');
+    expect(game.position()).toBe(where);
+  });
+
   it('jumps to any level from the menu and can undo the jump', () => {
     reachDeck();
     play(game.jumpToLevel(3));

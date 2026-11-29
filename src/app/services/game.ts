@@ -196,6 +196,17 @@ export class GameService {
     });
   }
 
+  /** Jumps straight to the card that closes the deck (the burn ritual). Undo comes back. */
+  jumpToFinalCard(): Move {
+    const target = this.sequence().findIndex((s) => s.kind === 'card' && !!s.card.alwaysLast);
+    if (target < 0) return SHAKE;
+    return this.move('up', 'rise', () => {
+      if (this.screen() === 'deck') this.pushHistory();
+      this.screen.set('deck');
+      this.position.set(target);
+    });
+  }
+
   replayPractice(): Move {
     return this.move('left', 'rise', () => {
       this.resumeAt =

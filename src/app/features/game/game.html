@@ -58,7 +58,7 @@
     (undo)="undo()"
     (jump)="jump($event)"
     (changeMode)="changeMode($event)"
-    (burn)="openBurn()"
+    (finalCard)="run(game.jumpToFinalCard())"
     (practice)="run(game.replayPractice())"
     (restart)="run(game.restart())"
     (share)="share()"
