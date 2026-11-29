@@ -17,7 +17,7 @@ import { LINE_HEIGHT, NoteLayout, cleanNote, layoutNote } from '../../shared/bur
 const PAD_X = 26;
 const PAD_Y = 22;
 
-/** How long the button flares and the paper warms before it catches fire. */
+/** How long the paper warms and shivers before it catches fire. */
 const IGNITE_MS = 650;
 
 /** Shown faintly on the empty paper. */
@@ -68,24 +68,21 @@ const PROMPT = 'type here';
       >
         100% private. nothing is saved or sent.
       </p>
-      <div class="buttons" [class.hidden]="stage() === 'burning'">
+      <!-- On Burn it, the buttons simply fade away so all attention goes to the paper. -->
+      <div
+        class="buttons"
+        [class.hidden]="stage() === 'burning'"
+        [class.fading]="stage() === 'igniting'"
+      >
         <button
           type="button"
           class="primary"
-          [class.lit]="stage() === 'igniting'"
           [disabled]="!text().trim() || stage() !== 'write'"
           (click)="burn()"
         >
           Burn it
         </button>
-        <!-- Only Back fades while igniting, so the lit Burn it button stays bright as it flares. -->
-        <button
-          type="button"
-          class="ghost"
-          [class.fading]="stage() === 'igniting'"
-          [disabled]="stage() !== 'write'"
-          (click)="close()"
-        >
+        <button type="button" class="ghost" [disabled]="stage() !== 'write'" (click)="close()">
           Back
         </button>
       </div>
@@ -158,10 +155,11 @@ const PROMPT = 'type here';
     }
     .fading {
       opacity: 0;
-      transition: opacity 0.35s ease-out;
+      transition: opacity 0.2s ease-out;
     }
-    button.fading:disabled {
-      opacity: 0;
+    /* Keep the fading buttons from dimming to the "disabled" look first; they just fade out. */
+    .buttons.fading button:disabled {
+      opacity: 1;
     }
     /* Pressing "Burn it": the paper warms from its bottom edge and gives a small shiver. */
     .sheet.warming {
@@ -207,27 +205,6 @@ const PROMPT = 'type here';
       100% {
         transform: scale(1.012);
         box-shadow: 0 6px 60px 0 rgba(255, 120, 30, 0.9);
-      }
-    }
-    /* The pressed button flares like a struck match, and a ring of heat spreads from it. */
-    .primary.lit:disabled {
-      opacity: 1;
-    }
-    .primary.lit {
-      animation: flare 0.65s ease-out both;
-    }
-    @keyframes flare {
-      0% {
-        background: #ff6a2b;
-        box-shadow: 0 0 0 0 rgba(255, 150, 60, 0.85);
-      }
-      60% {
-        background: #ff3d1a;
-        box-shadow: 0 0 0 22px rgba(255, 150, 60, 0);
-      }
-      100% {
-        background: #ff3d1a;
-        box-shadow: 0 0 0 30px rgba(255, 150, 60, 0);
       }
     }
     /* The note's handwriting. Set once here so the typing box, the measuring copy and the
@@ -387,7 +364,7 @@ export class BurnRitual {
     const area = this.host.getBoundingClientRect();
     const paper = sheet.getBoundingClientRect();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // The press lights the paper: the button flares, the paper warms and shivers, the
+    // The press lights the paper: the buttons fade, the paper warms and shivers, the
     // other controls fade. Then the fire takes hold.
     this.stage.set('igniting');
     tick(30);
