@@ -36,6 +36,15 @@ const QUESTIONS = [
   { text: "What advice would I give my future self?", level: null, source: "2025 app" },
 
   // From the physical cards
+  { text: "What made you smile the most this year?", level: 1, source: "physical cards" },
+  { text: "Who or what brought you the most joy this year?", level: 1, source: "physical cards" },
+  { text: "What's one thing you wish you had done more of this year?", level: 1, source: "physical cards" },
+  { text: "If this year were a chapter in your life, what would the title be?", level: 1, source: "physical cards" },
+  { text: "What's one thing you're proud of accomplishing this year?", level: 1, source: "physical cards" },
+  { text: "What's something you did this year that scared you but was worth it?", level: 1, source: "physical cards" },
+  { text: "What's one thing you're grateful for this year that you didn't expect?", level: 1, source: "physical cards" },
+  { text: "Share a photo from this year that means a lot to you. All players.", level: 1, source: "physical cards", type: "wildcard" },
+
   { text: "What are you craving for?", level: 2, source: "physical cards" },
   { text: "What did you let go of this year that you thought you never could?", level: 2, source: "physical cards" },
   { text: "When did you feel most vulnerable this year?", level: 2, source: "physical cards" },
