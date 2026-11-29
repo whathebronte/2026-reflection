@@ -34,5 +34,17 @@
   <body>
     <app-root></app-root>
     <noscript>Reflect 2026 needs JavaScript turned on to deal the cards.</noscript>
+    <!-- Anonymous page-view counts (GoatCounter). No cookies, and nothing anyone types is ever sent.
+         It is added with a tiny inline script because the build's security policy would otherwise
+         drop the data-goatcounter setting from a plain script tag. -->
+    <script>
+      (function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://gc.zgo.at/count.js';
+        s.dataset.goatcounter = 'https://danilpalma.goatcounter.com/count';
+        document.head.appendChild(s);
+      })();
+    </script>
   </body>
 </html>

@@ -20,9 +20,10 @@ All cards are in [`src/app/data/cards.ts`](src/app/data/cards.ts), one line per 
 
 ## Privacy and safety
 
-- **Nothing is collected.** No sign-in, no database, no analytics, no cookies. The only thing remembered (on the player's own phone) is that they finished the practice cards.
+- **No accounts, database or cookies.** The only thing remembered (on the player's own phone) is the game in progress and that the practice cards were done.
+- **Anonymous page-view counts.** A small [GoatCounter](https://www.goatcounter.com/) script counts visits, with no cookies and no personal profile. Dashboard: https://danilpalma.goatcounter.com
 - **The burn ritual's words never leave the screen.** They are drawn on the canvas, then cleared.
-- **No third-party requests.** The font ships with the app, so visitors' devices never contact Google or anyone else.
+- **Almost no third-party requests.** The font ships with the app, so visitors' devices never contact Google. The only outside requests are the GoatCounter script and its visit count.
 - **Hard to knock over.** It is a set of static files served by GitHub Pages' global network. There is no server or database for a bot to overload.
 - **Strict security policy.** The build adds a Content Security Policy that only allows the app's own scripts to run.
 
