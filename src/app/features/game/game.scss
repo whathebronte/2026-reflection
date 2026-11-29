@@ -168,3 +168,78 @@
   transform: translateX(-50%);
   overflow-wrap: anywhere;
 }
+
+/* ---- Dealing the cards in when the game first opens ---- */
+.deal-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: #b31f17;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 14px 28px -16px rgba(120, 10, 5, 0.6);
+  opacity: 0;
+  animation: deal-in 0.62s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+.deal-left {
+  --from: translate(-160%, -40%) rotate(-40deg);
+  animation-delay: 0.05s;
+}
+.deal-right {
+  --from: translate(160%, -40%) rotate(40deg);
+  animation-delay: 0.3s;
+}
+.card.deal-front {
+  --from: translateY(180%) rotate(-18deg) scale(0.9);
+  opacity: 0;
+  animation: deal-in 0.66s cubic-bezier(0.34, 1.45, 0.64, 1) 0.55s both;
+}
+.under.dealt {
+  opacity: 0;
+  animation: deal-under 0.4s ease-out 1s both;
+}
+app-game-footer.deal-footer {
+  pointer-events: none;
+  opacity: 0;
+  animation: deal-footer 0.5s ease-out 1.2s both;
+}
+@keyframes deal-in {
+  0% {
+    opacity: 0;
+    transform: var(--from);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes deal-under {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.22;
+  }
+}
+@keyframes deal-footer {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deal-card,
+  .card.deal-front,
+  .under.dealt,
+  app-game-footer.deal-footer {
+    animation: none;
+    opacity: 1;
+  }
+}

@@ -38,7 +38,7 @@ import { LevelId, PlayMode } from '../../models/card';
       }
     </div>
     <div class="sep"></div>
-    <button type="button" class="item" (click)="finalCard.emit()">Final card</button>
+    <button type="button" class="item" (click)="finalCard.emit()">Skip to final card</button>
     <button type="button" class="item" (click)="practice.emit()">Tutorial</button>
     <button type="button" class="item" (click)="restart.emit()">Restart</button>
     <button type="button" class="item" (click)="share.emit()">Share</button>

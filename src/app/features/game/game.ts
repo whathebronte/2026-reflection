@@ -17,6 +17,13 @@ import { CardFace } from './card-face';
 import { GameFooter } from './game-footer';
 import { OptionsMenu } from './options-menu';
 
+/** How long the deal-in animation lasts, in milliseconds. Matches the CSS timings. */
+const DEAL_MS = 1750;
+
+function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 const DRAG_LABELS: Record<Gesture, string> = {
   next: 'Next card',
   back: 'Back',
@@ -48,6 +55,8 @@ export class Game {
   protected readonly burning = signal(false);
   protected readonly dragLabel = signal('');
   protected readonly toast = signal('');
+  /** True for the moment the cards are dealt out when the game first opens. */
+  protected readonly dealing = signal(false);
   protected readonly isEnd = computed(
     () => this.game.screen() === 'deck' && this.game.currentStep().kind === 'end',
   );
@@ -59,12 +68,19 @@ export class Game {
   private readonly pill = viewChild.required<ElementRef<HTMLElement>>('pill');
   private busy = false;
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
+  private dealTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     const wake = new ScreenWake();
     wake.start();
+    // On a fresh start, the cards are dealt out. A game already in progress opens straight away.
+    if (this.game.screen() === 'welcome' && !prefersReducedMotion()) {
+      this.dealing.set(true);
+      this.dealTimer = setTimeout(() => this.dealing.set(false), DEAL_MS);
+    }
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.toastTimer);
+      clearTimeout(this.dealTimer);
       wake.stop();
     });
   }

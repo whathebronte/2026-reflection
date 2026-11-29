@@ -21,7 +21,12 @@
   <main class="stage">
     <p class="drag-label" [class.on]="dragLabel()" aria-hidden="true">{{ dragLabel() }}</p>
     <div class="deck">
-      <div class="under" [class.gone]="isEnd()"></div>
+      @if (dealing()) {
+        <!-- Two extra cards are dealt in first, then land exactly under the title card. -->
+        <div class="deal-card deal-left" aria-hidden="true"></div>
+        <div class="deal-card deal-right" aria-hidden="true"></div>
+      }
+      <div class="under" [class.gone]="isEnd()" [class.dealt]="dealing()"></div>
       <div
         class="card"
         appSwipeCard
@@ -31,7 +36,8 @@
         [class.paper]="game.view().look === 'paper'"
         [class.practice]="game.view().look === 'practice'"
         [class.level]="game.view().look === 'level'"
-        [locked]="burning()"
+        [class.deal-front]="dealing()"
+        [locked]="burning() || dealing()"
         (gesture)="onGesture($event)"
         (dragIntent)="onDrag($event)"
       >
@@ -42,6 +48,7 @@
   </main>
 
   <app-game-footer
+    [class.deal-footer]="dealing()"
     [view]="game.footer()"
     (chooseMode)="chooseMode($event)"
     (skipPractice)="run(game.skipPractice())"
