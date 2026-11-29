@@ -3,14 +3,18 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  effect,
   inject,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { BurnRenderer } from '../../shared/burn/burn-renderer';
+import { LINE_HEIGHT, NoteLayout, cleanNote, layoutNote } from '../../shared/burn/note-layout';
 
-const FONT = "'Inter Variable', Inter, system-ui, sans-serif";
+/** Sizes of the paper's padding, in CSS pixels. */
+const PAD_X = 26;
+const PAD_Y = 22;
 
 /**
  * "Leave it behind": type something on a sheet of paper and watch it burn.
@@ -33,13 +37,18 @@ const FONT = "'Inter Variable', Inter, system-ui, sans-serif";
         Type one thing you want to let go of. It stays on this phone and is never saved or sent.
       </p>
       <div class="sheet" #sheet [class.hidden]="stage() === 'burning'">
+        <div class="mirror" #mirror aria-hidden="true"></div>
         <textarea
           #words
+          rows="1"
           maxlength="160"
           aria-label="The thing you want to leave behind"
           placeholder="I'm leaving behind..."
           [value]="text()"
-          (input)="text.set(words.value)"
+          [style.font-size.px]="fontPx()"
+          [style.height.px]="boxHeight()"
+          (input)="onInput(words.value)"
+          (keydown.enter)="$event.preventDefault()"
           [disabled]="stage() === 'burning'"
         ></textarea>
       </div>
@@ -107,36 +116,58 @@ const FONT = "'Inter Variable', Inter, system-ui, sans-serif";
     .sheet {
       position: relative;
       flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: min(86%, 360px);
       max-height: 330px;
       margin: 20px 0 18px;
+      padding: 22px 26px;
       border-radius: 3px;
-      background: #fbf6ec
-        repeating-linear-gradient(transparent 0 31px, rgba(60, 90, 160, 0.18) 31px 32px);
-      background-position: 0 6px;
+      background: #fbf6ec;
       box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.7);
     }
     .hidden {
       visibility: hidden;
     }
-    textarea {
-      position: absolute;
-      inset: 0;
+    /* The note's handwriting. Set once here so the typing box, the measuring copy and the
+       burning paper all use the same font. */
+    .sheet {
+      --note-font: 'Reenie Beanie', 'Inter Variable', Inter, system-ui, sans-serif;
+      /* Handwriting with tall loops needs more room between lines. */
+      --note-line: 1.16;
+    }
+    textarea,
+    .mirror {
       width: 100%;
-      height: 100%;
-      padding: 6px 18px;
+      padding: 0;
       border: 0;
+      font-family: var(--note-font);
+      font-weight: 400;
+      line-height: var(--note-line);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    textarea {
+      display: block;
       background: transparent;
       color: #23305e;
-      font:
-        500 18px/32px 'Inter Variable',
-        Inter,
-        sans-serif;
+      caret-color: #23305e;
       resize: none;
       outline: none;
+      overflow: hidden;
     }
     textarea::placeholder {
       color: rgba(35, 48, 94, 0.4);
+    }
+    .mirror {
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      top: 0;
+      visibility: hidden;
+      pointer-events: none;
+      white-space: pre-wrap;
     }
     .buttons {
       position: relative;
@@ -204,32 +235,71 @@ export class BurnRitual {
   private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
   private readonly words = viewChild<ElementRef<HTMLTextAreaElement>>('words');
   private readonly host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
+  private readonly mirror = viewChild<ElementRef<HTMLElement>>('mirror');
   private readonly renderer = new BurnRenderer();
+  /** Size of the handwriting, which shrinks as the note gets longer. */
+  protected readonly fontPx = signal(40);
+  protected readonly boxHeight = signal(Math.round(40 * LINE_HEIGHT));
+  private layout: NoteLayout | null = null;
 
   constructor() {
     afterNextRender(() => this.words()?.nativeElement.focus());
     inject(DestroyRef).onDestroy(() => this.renderer.cancel());
+    // Re-fit whenever the words change, and once more when the handwriting font has loaded.
+    effect(() => {
+      this.text();
+      this.fit();
+    });
+    afterNextRender(() => {
+      document.fonts?.ready.then(() => this.fit()).catch(() => undefined);
+    });
+  }
+
+  protected onInput(value: string): void {
+    const cleaned = cleanNote(value);
+    if (cleaned !== value && this.words()) this.words()!.nativeElement.value = cleaned;
+    this.text.set(cleaned);
+  }
+
+  /** Sizes the handwriting so the whole note fits the paper, and centres it. */
+  private fit(): void {
+    const mirror = this.mirror()?.nativeElement;
+    const sheet = this.sheet()?.nativeElement;
+    if (!mirror || !sheet) return;
+    mirror.style.width = `${sheet.clientWidth - PAD_X * 2}px`;
+    const room = sheet.clientHeight - PAD_Y * 2;
+    const spacing =
+      parseFloat(getComputedStyle(sheet).getPropertyValue('--note-line')) || LINE_HEIGHT;
+    mirror.style.fontFamily = 'var(--note-font)';
+    this.layout = layoutNote(mirror, this.text(), room, undefined, undefined, spacing);
+    this.fontPx.set(this.layout.fontPx);
+    this.boxHeight.set(Math.round(this.layout.heightPx));
   }
 
   protected async burn(): Promise<void> {
     const words = this.text().trim();
     const sheet = this.sheet()?.nativeElement;
     if (!words || !sheet) return;
+    this.fit();
+    const note = this.layout;
+    const font = getComputedStyle(this.words()!.nativeElement).fontFamily;
     const area = this.host.getBoundingClientRect();
     const paper = sheet.getBoundingClientRect();
     this.stage.set('burning');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       await new Promise((r) => setTimeout(r, 400));
     } else {
-      await document.fonts?.load(`500 18px ${FONT}`).catch(() => undefined);
-      await this.renderer.burn(
-        this.fire().nativeElement,
-        area,
-        paper,
-        words,
-        FONT,
-        this.glFire().nativeElement,
-      );
+      await document.fonts?.load(`${note?.fontPx ?? 32}px ${font}`, words).catch(() => undefined);
+      if (note) {
+        await this.renderer.burn(
+          this.fire().nativeElement,
+          area,
+          paper,
+          note,
+          font,
+          this.glFire().nativeElement,
+        );
+      }
     }
     this.text.set('');
     this.stage.set('done');

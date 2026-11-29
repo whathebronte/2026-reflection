@@ -37,31 +37,12 @@ interface Particle {
 }
 
 import { FireShader } from './fire-shader';
+import { NoteLayout } from './note-layout';
 
 const PAPER = '#fbf6ec';
-const RULE = 'rgba(60,90,160,.18)';
 const INK = '#23305e';
 const DURATION_MS = 6400;
 const MAX_PARTICLES = 340;
-
-/** Splits text into lines that fit `maxWidth`, keeping the writer's own line breaks. */
-export function wrapText(text: string, maxWidth: number, measure: (s: string) => number): string[] {
-  const lines: string[] = [];
-  for (const paragraph of text.split('\n')) {
-    let line = '';
-    for (const word of paragraph.split(/\s+/).filter(Boolean)) {
-      const attempt = line ? `${line} ${word}` : word;
-      if (measure(attempt) > maxWidth && line) {
-        lines.push(line);
-        line = word;
-      } else {
-        line = attempt;
-      }
-    }
-    lines.push(line);
-  }
-  return lines;
-}
 
 /** Smooth random texture, the same idea as clouds in a paint program. */
 export function makeNoise(random: () => number = Math.random): (x: number, y: number) => number {
@@ -102,7 +83,7 @@ export class BurnRenderer {
     canvas: HTMLCanvasElement,
     area: Box,
     paper: Box,
-    text: string,
+    note: NoteLayout,
     font: string,
     glCanvas?: HTMLCanvasElement,
   ): Promise<void> {
@@ -117,7 +98,7 @@ export class BurnRenderer {
     const py = Math.round((paper.top - area.top) * scale);
     const pw = Math.round(paper.width * scale);
     const ph = Math.round(paper.height * scale);
-    const painted = this.paintPaper(pw, ph, scale, text, font);
+    const painted = this.paintPaper(pw, ph, scale, note, font);
     const source = painted.data;
     const ignite = { x: pw * (0.25 + Math.random() * 0.5), y: ph * 1.02 };
     const field = this.burnField(pw, ph, scale, ignite);
@@ -252,7 +233,7 @@ export class BurnRenderer {
     w: number,
     h: number,
     scale: number,
-    text: string,
+    note: NoteLayout,
     font: string,
   ): { canvas: HTMLCanvasElement; data: Uint8ClampedArray } {
     const c = document.createElement('canvas');
@@ -262,15 +243,21 @@ export class BurnRenderer {
     if (!p) return { canvas: c, data: new Uint8ClampedArray(w * h * 4) };
     p.fillStyle = PAPER;
     p.fillRect(0, 0, w, h);
-    p.fillStyle = RULE;
-    for (let y = (6 + 31) * scale; y < h; y += 32 * scale) {
-      p.fillRect(0, Math.round(y), w, Math.max(1, Math.round(scale)));
-    }
     p.fillStyle = INK;
-    p.font = `500 ${18 * scale}px ${font}`;
-    wrapText(text, w - 36 * scale, (s) => p.measureText(s).width).forEach((line, i) =>
-      p.fillText(line, 18 * scale, (6 + 22 + 32 * i) * scale),
-    );
+    p.font = `${note.fontPx * scale}px ${font}`;
+    p.textAlign = 'center';
+    p.textBaseline = 'alphabetic';
+    // Centre the block of lines on the paper, and each glyph vertically inside its line box,
+    // the same way the browser lays out the typing box.
+    const lh = note.lineHeightPx * scale;
+    const m = p.measureText('Hxg');
+    const ascent = m.fontBoundingBoxAscent ?? note.fontPx * scale * 0.8;
+    const descent = m.fontBoundingBoxDescent ?? note.fontPx * scale * 0.2;
+    const top = (h - lh * note.lines.length) / 2;
+    note.lines.forEach((line, i) => {
+      const baseline = top + i * lh + (lh - (ascent + descent)) / 2 + ascent;
+      p.fillText(line, w / 2, baseline);
+    });
     return { canvas: c, data: p.getImageData(0, 0, w, h).data };
   }
 
