@@ -17,8 +17,8 @@ import { LINE_HEIGHT, NoteLayout, cleanNote, layoutNote } from '../../shared/bur
 const PAD_X = 26;
 const PAD_Y = 22;
 
-/** How long the button flares and the paper warms before it catches fire. */
-const IGNITE_MS = 650;
+/** How long the buttons take to fade before the paper catches fire. */
+const IGNITE_MS = 250;
 
 /** Shown faintly on the empty paper. */
 const PROMPT = 'type here';
@@ -40,12 +40,7 @@ const PROMPT = 'type here';
     <canvas #fire class="fire" aria-hidden="true"></canvas>
     @if (stage() !== 'done') {
       <h2 id="burn-title">I'm leaving behind…</h2>
-      <div
-        class="sheet"
-        #sheet
-        [class.hidden]="stage() === 'burning'"
-        [class.warming]="stage() === 'igniting'"
-      >
+      <div class="sheet" #sheet [class.hidden]="stage() === 'burning'">
         <div class="mirror" #mirror aria-hidden="true"></div>
         <textarea
           #words
@@ -68,6 +63,7 @@ const PROMPT = 'type here';
       >
         100% private. nothing is saved or sent.
       </p>
+      <!-- On Burn it, the buttons simply fade away so all attention goes to the paper. -->
       <div
         class="buttons"
         [class.hidden]="stage() === 'burning'"
@@ -76,7 +72,6 @@ const PROMPT = 'type here';
         <button
           type="button"
           class="primary"
-          [class.lit]="stage() === 'igniting'"
           [disabled]="!text().trim() || stage() !== 'write'"
           (click)="burn()"
         >
@@ -155,74 +150,11 @@ const PROMPT = 'type here';
     }
     .fading {
       opacity: 0;
-      transition: opacity 0.35s ease-out;
+      transition: opacity 0.2s ease-out;
     }
-    /* Pressing "Burn it": the paper warms from its bottom edge and gives a small shiver. */
-    .sheet.warming {
-      animation: shiver 0.65s ease-in both;
-    }
-    .sheet.warming::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      pointer-events: none;
-      background: linear-gradient(
-        to top,
-        rgba(255, 120, 30, 0.7),
-        rgba(255, 170, 70, 0.18) 42%,
-        transparent 70%
-      );
-      animation: warm 0.65s ease-in both;
-    }
-    @keyframes warm {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-    @keyframes shiver {
-      0% {
-        transform: none;
-        box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.7);
-      }
-      30% {
-        transform: translate(-1px, 0) rotate(-0.25deg);
-      }
-      55% {
-        transform: translate(1.5px, -1px) rotate(0.3deg);
-      }
-      80% {
-        transform: translate(-1.5px, 0) rotate(-0.35deg);
-        box-shadow: 0 10px 46px -6px rgba(255, 110, 30, 0.75);
-      }
-      100% {
-        transform: scale(1.012);
-        box-shadow: 0 6px 60px 0 rgba(255, 120, 30, 0.9);
-      }
-    }
-    /* The pressed button flares like a struck match, and a ring of heat spreads from it. */
-    .primary.lit:disabled {
+    /* Keep the fading buttons from dimming to the "disabled" look first; they just fade out. */
+    .buttons.fading button:disabled {
       opacity: 1;
-    }
-    .primary.lit {
-      animation: flare 0.65s ease-out both;
-    }
-    @keyframes flare {
-      0% {
-        background: #ff6a2b;
-        box-shadow: 0 0 0 0 rgba(255, 150, 60, 0.85);
-      }
-      60% {
-        background: #ff3d1a;
-        box-shadow: 0 0 0 22px rgba(255, 150, 60, 0);
-      }
-      100% {
-        background: #ff3d1a;
-        box-shadow: 0 0 0 30px rgba(255, 150, 60, 0);
-      }
     }
     /* The note's handwriting. Set once here so the typing box, the measuring copy and the
        burning paper all use the same font. */
@@ -381,8 +313,7 @@ export class BurnRitual {
     const area = this.host.getBoundingClientRect();
     const paper = sheet.getBoundingClientRect();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // The press lights the paper: the button flares, the paper warms and shivers, the
-    // other controls fade. Then the fire takes hold.
+    // The press fades the buttons so attention goes to the paper, then the fire takes hold.
     this.stage.set('igniting');
     tick(30);
     if (!reduced) await new Promise((r) => setTimeout(r, IGNITE_MS));
