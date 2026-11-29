@@ -20,7 +20,7 @@ export const CARDS: readonly Card[] = [
     id: 'l1-biggest-change',
     kind: 'question',
     level: 1,
-    source: 'physical cards',
+    source: 'new',
     text: 'What was the biggest change in your life this year?',
   },
   {
@@ -102,7 +102,7 @@ export const CARDS: readonly Card[] = [
     id: 'l2-showed-up',
     kind: 'question',
     level: 2,
-    source: 'physical cards',
+    source: 'new',
     text: 'Who showed up for you this year when you needed them?',
   },
   {
@@ -123,7 +123,7 @@ export const CARDS: readonly Card[] = [
     id: 'l2-grew-closer',
     kind: 'question',
     level: 2,
-    source: 'physical cards',
+    source: 'new',
     text: 'Who did you grow closer to this year, and what brought you together?',
   },
   {
@@ -178,7 +178,7 @@ export const CARDS: readonly Card[] = [
     id: 'l3-try-new',
     kind: 'question',
     level: 3,
-    source: 'physical cards',
+    source: 'new',
     text: "What's something you want to try next year that you've never done?",
   },
   {
