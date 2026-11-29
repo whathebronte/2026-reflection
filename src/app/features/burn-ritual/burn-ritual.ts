@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { BurnRenderer } from '../../shared/burn/burn-renderer';
+import { track } from '../../shared/analytics';
 import { tick } from '../../shared/haptics';
 import { isNoteFontReady, loadNoteFont } from '../../shared/note-font';
 import { LINE_HEIGHT, NoteLayout, cleanNote, layoutNote } from '../../shared/burn/note-layout';
@@ -330,6 +331,7 @@ export class BurnRitual {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // The press fades the buttons so attention goes to the paper, then the fire takes hold.
     this.stage.set('igniting');
+    track('reflect-burned');
     tick(30);
     if (!reduced) await new Promise((r) => setTimeout(r, IGNITE_MS));
     this.stage.set('burning');

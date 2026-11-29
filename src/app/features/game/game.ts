@@ -12,6 +12,7 @@ import { BurnRitual } from '../burn-ritual/burn-ritual';
 import { LevelId, PlayMode } from '../../models/card';
 import { Gesture, Move } from '../../models/game';
 import { GameService } from '../../services/game';
+import { track, trackOnce } from '../../shared/analytics';
 import { loadNoteFont } from '../../shared/note-font';
 import { SwipeCard } from '../../shared/swipe-card';
 import { ScreenWake } from '../../shared/wake-lock';
@@ -109,6 +110,7 @@ export class Game {
       await card.out(move.exit);
       move.apply();
       card.enter(move.enter);
+      this.trackProgress();
     } finally {
       this.busy = false;
     }
@@ -123,6 +125,7 @@ export class Game {
   }
 
   protected chooseMode(mode: PlayMode): void {
+    track(`reflect-mode-${mode}`);
     void this.run(this.game.chooseMode(mode));
   }
 
@@ -136,6 +139,20 @@ export class Game {
 
   protected jump(level: LevelId): void {
     void this.run(this.game.jumpToLevel(level));
+  }
+
+  /** Counts the first time someone reaches each level, and the end of the game. */
+  private trackProgress(): void {
+    if (this.game.screen() !== 'deck') return;
+    const step = this.game.currentStep();
+    if (step.kind === 'level' && step.level === 2) trackOnce('reflect-level-2');
+    if (step.kind === 'level' && step.level === 3) trackOnce('reflect-level-3');
+    if (step.kind === 'end') trackOnce('reflect-finished');
+  }
+
+  protected playAgain(): void {
+    track('reflect-play-again');
+    void this.run(this.game.restart());
   }
 
   /** Leaves the burn screen and moves on from the final card to the wrap card. */
@@ -172,6 +189,7 @@ export class Game {
   /** Opens the phone's share sheet when there is one, otherwise copies the link. */
   protected async share(): Promise<void> {
     this.menuOpen.set(false);
+    track('reflect-share');
     const url = new URL('.', document.baseURI).href;
     try {
       if (typeof navigator.share === 'function') {

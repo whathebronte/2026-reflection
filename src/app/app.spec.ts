@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetAnalytics } from './shared/analytics';
 import { App } from './app';
 import { Game } from './features/game/game';
 
@@ -41,5 +42,33 @@ describe('Game screen', () => {
     await new Promise((r) => setTimeout(r, 300));
     await fixture.whenStable();
     expect(el.querySelector('.card')?.textContent).toContain('How to play');
+  });
+});
+
+describe('Game events', () => {
+  const win = window as unknown as { goatcounter?: { count: ReturnType<typeof vi.fn> } };
+  let count: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    localStorage.clear();
+    resetAnalytics();
+    count = vi.fn();
+    win.goatcounter = { count };
+  });
+  afterEach(() => {
+    resetAnalytics();
+    delete win.goatcounter;
+  });
+
+  it('counts who is playing when someone picks a mode, and nothing about what they say', async () => {
+    const fixture = TestBed.createComponent(Game);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const group = [...el.querySelectorAll('app-game-footer button')].find((b) =>
+      b.textContent?.includes('A group'),
+    );
+    (group as HTMLButtonElement).click();
+    expect(count).toHaveBeenCalledWith({ event: true, path: 'reflect-mode-group' });
+    expect(count).toHaveBeenCalledTimes(1);
   });
 });

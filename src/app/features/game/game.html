@@ -52,7 +52,7 @@
     [view]="game.footer()"
     (chooseMode)="chooseMode($event)"
     (skipPractice)="run(game.skipPractice())"
-    (playAgain)="run(game.restart())"
+    (playAgain)="playAgain()"
     [copied]="copied()"
     (share)="share()"
   />
