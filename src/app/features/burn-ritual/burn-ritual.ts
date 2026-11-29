@@ -68,11 +68,7 @@ const PROMPT = 'type here';
       >
         100% private. nothing is saved or sent.
       </p>
-      <div
-        class="buttons"
-        [class.hidden]="stage() === 'burning'"
-        [class.fading]="stage() === 'igniting'"
-      >
+      <div class="buttons" [class.hidden]="stage() === 'burning'">
         <button
           type="button"
           class="primary"
@@ -82,7 +78,14 @@ const PROMPT = 'type here';
         >
           Burn it
         </button>
-        <button type="button" class="ghost" [disabled]="stage() !== 'write'" (click)="close()">
+        <!-- Only Back fades while igniting, so the lit Burn it button stays bright as it flares. -->
+        <button
+          type="button"
+          class="ghost"
+          [class.fading]="stage() === 'igniting'"
+          [disabled]="stage() !== 'write'"
+          (click)="close()"
+        >
           Back
         </button>
       </div>
@@ -156,6 +159,9 @@ const PROMPT = 'type here';
     .fading {
       opacity: 0;
       transition: opacity 0.35s ease-out;
+    }
+    button.fading:disabled {
+      opacity: 0;
     }
     /* Pressing "Burn it": the paper warms from its bottom edge and gives a small shiver. */
     .sheet.warming {
