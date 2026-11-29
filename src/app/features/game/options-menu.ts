@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { MODE_OPTIONS } from '../../data/copy';
+import { CREDIT, MODE_OPTIONS } from '../../data/copy';
 import { LEVELS, LEVEL_IDS } from '../../data/levels';
 import { LevelId, PlayMode } from '../../models/card';
 
@@ -42,8 +42,37 @@ import { LevelId, PlayMode } from '../../models/card';
     <button type="button" class="item" (click)="practice.emit()">Tutorial</button>
     <button type="button" class="item" (click)="restart.emit()">Restart</button>
     <button type="button" class="item" (click)="share.emit()">Share</button>
+    <div class="sep"></div>
+    <p class="credit">
+      by
+      <a
+        [href]="credit.instagram"
+        target="_blank"
+        rel="noopener"
+        aria-label="@whathebronte on Instagram (opens in a new tab)"
+        >{{ credit.handle }}</a
+      >
+    </p>
   `,
   styles: `
+    .credit {
+      margin: 0;
+      padding: 8px 10px 4px;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .credit a {
+      color: var(--ink);
+      font-weight: 400;
+      text-decoration: none;
+    }
+    .credit a:hover,
+    .credit a:focus-visible {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     :host {
       position: absolute;
       top: 56px;
@@ -136,6 +165,7 @@ export class OptionsMenu {
 
   protected readonly levelIds = LEVEL_IDS;
   protected readonly modes = MODE_OPTIONS;
+  protected readonly credit = CREDIT;
   protected shortName(id: LevelId): string {
     return LEVELS[id].name.replace(/^The /, '');
   }

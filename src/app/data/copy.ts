@@ -48,3 +48,9 @@ export const PRACTICE: readonly PracticeStep[] = [
 export const PRACTICE_TIP = "Practice round. These cards don't count.";
 
 export const DECK_NAME = 'Reflect 2026';
+
+/** A quiet signature, so people who receive a shared link can find the maker. */
+export const CREDIT = {
+  handle: '@whathebronte',
+  instagram: 'https://www.instagram.com/whathebronte',
+};

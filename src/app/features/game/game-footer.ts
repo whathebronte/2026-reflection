@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { PlayMode } from '../../models/card';
 import { FooterView } from '../../models/game';
+import { CREDIT } from '../../data/copy';
 
 /** The one quiet line under the card: who's playing, a tip, or progress. */
 @Component({
@@ -33,10 +34,35 @@ import { FooterView } from '../../models/game';
       }
       @case ('end') {
         <button type="button" class="mode again" (click)="playAgain.emit()">Play again</button>
+        <p class="credit">
+          by
+          <a
+            [href]="credit.instagram"
+            target="_blank"
+            rel="noopener"
+            aria-label="@whathebronte on Instagram (opens in a new tab)"
+            >{{ credit.handle }}</a
+          >
+        </p>
       }
     }
   `,
   styles: `
+    .credit {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .credit a {
+      color: var(--ink);
+      font-weight: 400;
+      text-decoration: none;
+    }
+    .credit a:hover,
+    .credit a:focus-visible {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     :host {
       display: flex;
       flex-direction: column;
@@ -143,6 +169,7 @@ export class GameFooter {
   readonly chooseMode = output<PlayMode>();
   readonly skipPractice = output<void>();
   readonly playAgain = output<void>();
+  protected readonly credit = CREDIT;
 
   protected modeOptions() {
     const v = this.view();
