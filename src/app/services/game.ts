@@ -12,10 +12,13 @@ import { LEVELS, LEVEL_IDS } from '../data/levels';
 import { LevelId, PlayMode } from '../models/card';
 import { CardView, FooterView, Gesture, Move, Screen, Step, TouchHint } from '../models/game';
 import { buildSequence, cardText } from './deck';
-import { readFlag, writeFlag } from './storage';
+import { decodeGame, encodeGame } from './saved-game';
+import { readFlag, readJson, removeKey, writeFlag, writeJson } from './storage';
 
 /** Remembers on this device that the practice cards were done, so returning players skip them. */
 const PRACTICE_DONE_KEY = 'reflect2026.practiceDone';
+/** The game in progress, so closing the tab doesn't lose your place. */
+const SAVED_GAME_KEY = 'reflect2026.game';
 
 /** Shown on wildcards that everyone takes part in. */
 const EVERYONE_LABEL: Record<PlayMode, string> = {
@@ -47,6 +50,18 @@ export class GameService {
   private resumeAt: { position: number; history: readonly number[] } | null = null;
 
   readonly currentStep = computed(() => this.sequence()[this.position()]);
+
+  constructor() {
+    // Pick up where this phone left off, straight onto the same card.
+    const saved = decodeGame(readJson(SAVED_GAME_KEY), CARDS);
+    if (saved) {
+      this.mode.set(saved.mode);
+      this.sequence.set(saved.sequence);
+      this.position.set(saved.position);
+      this.history.set(saved.history);
+      this.screen.set('deck');
+    }
+  }
 
   readonly currentLevel = computed<LevelId>(() => {
     const step = this.currentStep();
@@ -169,6 +184,7 @@ export class GameService {
   /** Changes who is playing without moving the card (from the menu). */
   setMode(mode: PlayMode): void {
     this.mode.set(mode);
+    this.save();
   }
 
   jumpToLevel(level: LevelId): Move {
@@ -365,6 +381,26 @@ export class GameService {
     enter: Extract<Move, { kind: 'move' }>['enter'],
     apply: () => void,
   ): Move {
-    return { kind: 'move', exit, enter, apply };
+    return {
+      kind: 'move',
+      exit,
+      enter,
+      apply: () => {
+        apply();
+        this.save();
+      },
+    };
+  }
+
+  /** Remembers the deck in progress on this phone. Back on the start card, it forgets it. */
+  private save(): void {
+    if (this.screen() === 'deck') {
+      writeJson(
+        SAVED_GAME_KEY,
+        encodeGame(this.sequence(), this.position(), this.history(), this.mode()),
+      );
+    } else if (this.screen() === 'welcome') {
+      removeKey(SAVED_GAME_KEY);
+    }
   }
 }

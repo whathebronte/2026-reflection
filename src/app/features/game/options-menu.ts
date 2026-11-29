@@ -7,9 +7,7 @@ import { LevelId, PlayMode } from '../../models/card';
 @Component({
   selector: 'app-options-menu',
   template: `
-    <button type="button" class="item" [disabled]="!canUndo()" (click)="undo.emit()">
-      Undo last card
-    </button>
+    <button type="button" class="item" [disabled]="!canUndo()" (click)="undo.emit()">Undo</button>
     <div class="sep"></div>
     <p class="label" id="lv">Jump to level</p>
     <div class="chips" role="group" aria-labelledby="lv">
@@ -41,9 +39,9 @@ import { LevelId, PlayMode } from '../../models/card';
     </div>
     <div class="sep"></div>
     <button type="button" class="item" (click)="burn.emit()">Leave it behind</button>
-    <button type="button" class="item" (click)="practice.emit()">Show me the gestures</button>
-    <button type="button" class="item" (click)="restart.emit()">Shuffle and restart</button>
-    <button type="button" class="item" (click)="share.emit()">Share with friends</button>
+    <button type="button" class="item" (click)="practice.emit()">Tutorial</button>
+    <button type="button" class="item" (click)="restart.emit()">Restart</button>
+    <button type="button" class="item" (click)="share.emit()">Share</button>
   `,
   styles: `
     :host {

@@ -142,6 +142,29 @@ describe('GameService', () => {
     expect(game.view().headRight).toBe('');
   });
 
+  it('reopens on the same card after the tab is closed', () => {
+    reachDeck();
+    gesture('tap');
+    gesture('next');
+    gesture('next');
+    const card = game.view().main;
+    const where = game.position();
+    TestBed.resetTestingModule();
+    const reopened = TestBed.inject(GameService);
+    expect(reopened.screen()).toBe('deck');
+    expect(reopened.position()).toBe(where);
+    expect(reopened.view().main).toBe(card);
+    expect(reopened.canUndo()).toBe(true);
+  });
+
+  it('forgets the saved game after a restart', () => {
+    reachDeck();
+    gesture('tap');
+    play(game.restart());
+    TestBed.resetTestingModule();
+    expect(TestBed.inject(GameService).screen()).toBe('welcome');
+  });
+
   it('tracks progress within the current level', () => {
     reachDeck();
     gesture('tap');
