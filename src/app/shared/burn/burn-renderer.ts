@@ -42,6 +42,10 @@ import { NoteLayout } from './note-layout';
 const PAPER = '#fbf6ec';
 const INK = '#23305e';
 const DURATION_MS = 6400;
+/** Once the paper has burnt this far, the leftovers fade quickly and the burn ends. */
+const PAPER_GONE = 0.85;
+/** The longest the leftover sparks and ash may linger after the paper is gone, in milliseconds. */
+const TAIL_MS = 450;
 const MAX_PARTICLES = 340;
 
 /** Smooth random texture, the same idea as clouds in a paint program. */
@@ -141,17 +145,19 @@ export class BurnRenderer {
     }
 
     return new Promise((resolve) => {
+      let goneAt = 0;
       const tick = (now: number) => {
         const elapsed = now - start;
         const t = Math.min(1, elapsed / DURATION_MS);
         const front = burnProgress(t);
         const time = elapsed / 1000;
+        if (!goneAt && front >= PAPER_GONE) goneAt = now;
 
         this.shadePaper(field, grain, source, out, front, time);
         layerCtx.putImageData(image, 0, 0);
 
         if (front < 1.06) this.spawn(particles, field, front, pw, px, py, scale, true);
-        this.step(particles, scale, time);
+        this.step(particles, scale, time, goneAt ? 5 : 1);
         this.trackLight(light, particles);
 
         ctx.globalCompositeOperation = 'source-over';
@@ -163,7 +169,7 @@ export class BurnRenderer {
         this.drawFire(ctx, particles, time);
         this.drawFirelight(ctx, light, time, canvas.width, canvas.height, 0.1);
 
-        if (t >= 1 && particles.length === 0) {
+        if (goneAt && (particles.length === 0 || now - goneAt > TAIL_MS)) {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           this.frame = 0;
           resolve();
@@ -190,16 +196,18 @@ export class BurnRenderer {
     const start = performance.now();
     const paper = { x: rect.px, y: rect.py, w: rect.pw, h: rect.ph };
     return new Promise((resolve) => {
+      let goneAt = 0;
       const tick = (now: number) => {
         const elapsed = now - start;
         const t = Math.min(1, elapsed / DURATION_MS);
         const progress = burnProgress(t);
         const time = elapsed / 1000;
+        if (!goneAt && progress >= PAPER_GONE) goneAt = now;
         const edge =
           progress < 1.06
             ? this.spawn(particles, field, progress, rect.pw, rect.px, rect.py, scale, false)
             : { x: 0, y: 0, hits: 0 };
-        this.step(particles, scale, time);
+        this.step(particles, scale, time, goneAt ? 5 : 1);
         light.strength += (Math.min(1, edge.hits / 18) - light.strength) * 0.08;
         if (edge.hits) {
           light.x += (edge.x - light.x) * 0.1;
@@ -210,7 +218,7 @@ export class BurnRenderer {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         this.drawSmokeAndAsh(ctx, particles);
         this.drawFire(ctx, particles, time);
-        if (t >= 1 && particles.length === 0 && light.strength < 0.02) {
+        if (goneAt && (particles.length === 0 || now - goneAt > TAIL_MS)) {
           shader.clear();
           shader.dispose();
           ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -431,11 +439,11 @@ export class BurnRenderer {
     return hits ? { x: sx / hits, y: sy / hits, hits } : { x: 0, y: 0, hits: 0 };
   }
 
-  private step(list: Particle[], s: number, time: number): void {
+  private step(list: Particle[], s: number, time: number, speed = 1): void {
     const wind = Math.sin(time * 0.7) * 0.18 * s;
     for (let i = list.length - 1; i >= 0; i--) {
       const q = list[i];
-      q.age++;
+      q.age += speed;
       q.angle += q.spin;
       if (q.kind === 'flame') {
         q.vy -= 0.01 * s;

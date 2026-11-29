@@ -33,7 +33,22 @@ import { CREDIT } from '../../data/copy';
         <span class="label">{{ progressLabel() }}</span>
       }
       @case ('end') {
-        <button type="button" class="mode again" (click)="playAgain.emit()">Play again</button>
+        <div class="end-actions">
+          <button type="button" class="mode again" (click)="playAgain.emit()">Play again</button>
+          <button type="button" class="mode share" (click)="share.emit()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 11v8a2 2 0 002 2h10a2 2 0 002-2v-8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            {{ copied() ? 'Copied' : 'Share' }}
+          </button>
+        </div>
         <p class="credit">
           by
           <a
@@ -119,8 +134,28 @@ import { CREDIT } from '../../data/copy';
       font-weight: 500;
       color: var(--muted);
     }
-    .again {
-      padding: 12px 24px;
+    .end-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .again,
+    .share {
+      padding: 12px 22px;
+    }
+    .share {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-color: var(--red);
+      background: var(--red);
+      color: #fff;
+    }
+    .share:hover {
+      border-color: var(--red);
+    }
+    .share svg {
+      width: 17px;
+      height: 17px;
     }
     .tip {
       max-width: 28ch;
@@ -169,6 +204,9 @@ export class GameFooter {
   readonly chooseMode = output<PlayMode>();
   readonly skipPractice = output<void>();
   readonly playAgain = output<void>();
+  readonly share = output<void>();
+  /** Shows "Copied" on the Share button briefly after the link has been copied. */
+  readonly copied = input(false);
   protected readonly credit = CREDIT;
 
   protected modeOptions() {

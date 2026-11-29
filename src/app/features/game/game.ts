@@ -56,7 +56,8 @@ export class Game {
   protected readonly menuOpen = signal(false);
   protected readonly burning = signal(false);
   protected readonly dragLabel = signal('');
-  protected readonly toast = signal('');
+  /** True for a moment after the link is copied (laptops, where there is no share sheet). */
+  protected readonly copied = signal(false);
   /** True for the moment the cards are dealt out when the game first opens. */
   protected readonly dealing = signal(false);
   protected readonly isEnd = computed(
@@ -69,7 +70,7 @@ export class Game {
   private readonly card = viewChild.required(SwipeCard);
   private readonly pill = viewChild.required<ElementRef<HTMLElement>>('pill');
   private busy = false;
-  private toastTimer: ReturnType<typeof setTimeout> | undefined;
+  private copiedTimer: ReturnType<typeof setTimeout> | undefined;
   private dealTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -83,7 +84,7 @@ export class Game {
       this.dealTimer = setTimeout(() => this.dealing.set(false), DEAL_MS);
     }
     inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.toastTimer);
+      clearTimeout(this.copiedTimer);
       clearTimeout(this.dealTimer);
       wake.stop();
     });
@@ -137,6 +138,12 @@ export class Game {
     void this.run(this.game.jumpToLevel(level));
   }
 
+  /** Leaves the burn screen and moves on from the final card to the wrap card. */
+  protected finishBurn(): void {
+    this.burning.set(false);
+    this.onGesture('next');
+  }
+
   protected openBurn(): void {
     this.menuOpen.set(false);
     this.burning.set(true);
@@ -162,7 +169,7 @@ export class Game {
     if (this.menuOpen() && !target?.closest('app-options-menu, .pill')) this.menuOpen.set(false);
   }
 
-  /** Uses the phone's share sheet when there is one, otherwise copies the link. */
+  /** Opens the phone's share sheet when there is one, otherwise copies the link. */
   protected async share(): Promise<void> {
     this.menuOpen.set(false);
     const url = new URL('.', document.baseURI).href;
@@ -176,16 +183,11 @@ export class Game {
         return;
       }
       await navigator.clipboard.writeText(url);
-      this.showToast('Link copied. Send it to your friends.');
-    } catch (err) {
-      if ((err as DOMException | null)?.name === 'AbortError') return;
-      this.showToast(`Copy this link: ${url}`);
+      this.copied.set(true);
+      clearTimeout(this.copiedTimer);
+      this.copiedTimer = setTimeout(() => this.copied.set(false), 2000);
+    } catch {
+      // Cancelled, or neither sharing nor copying is allowed here: nothing more to do.
     }
-  }
-
-  private showToast(text: string): void {
-    this.toast.set(text);
-    clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.toast.set(''), 2800);
   }
 }

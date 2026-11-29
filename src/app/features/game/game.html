@@ -53,6 +53,8 @@
     (chooseMode)="chooseMode($event)"
     (skipPractice)="run(game.skipPractice())"
     (playAgain)="run(game.restart())"
+    [copied]="copied()"
+    (share)="share()"
   />
 </div>
 
@@ -72,12 +74,8 @@
   />
 }
 
-@if (toast()) {
-  <div class="toast" role="status">{{ toast() }}</div>
-}
-
 @defer (when burning()) {
   @if (burning()) {
-    <app-burn-ritual (closed)="burning.set(false)" />
+    <app-burn-ritual (closed)="burning.set(false)" (finished)="finishBurn()" />
   }
 }

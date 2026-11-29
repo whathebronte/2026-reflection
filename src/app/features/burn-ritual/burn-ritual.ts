@@ -88,8 +88,8 @@ const PROMPT = 'type here';
         <h2 id="burn-title">It's gone.</h2>
         <p>Let it stay in 2026.</p>
         <div class="buttons">
-          <button type="button" class="primary" (click)="again()">Burn another</button>
-          <button type="button" class="ghost" (click)="close()">Back</button>
+          <button type="button" class="ghost" (click)="again()">Burn another</button>
+          <button type="button" class="primary" (click)="finish()">Finish</button>
         </div>
       </div>
     }
@@ -243,7 +243,7 @@ const PROMPT = 'type here';
       align-items: center;
       justify-content: center;
       gap: 6px;
-      animation: fade-in 1.2s ease-out both;
+      animation: fade-in 0.45s ease-out both;
     }
     @keyframes fade-in {
       from {
@@ -258,6 +258,8 @@ const PROMPT = 'type here';
 })
 export class BurnRitual {
   readonly closed = output<void>();
+  /** Fired by "Finish": the person is done and moves on to the end of the game. */
+  readonly finished = output<void>();
   protected readonly stage = signal<'write' | 'igniting' | 'burning' | 'done'>('write');
   protected readonly text = signal('');
   protected readonly prompt = PROMPT;
@@ -354,6 +356,12 @@ export class BurnRitual {
     this.text.set('');
     this.stage.set('write');
     afterNextRenderFocus(() => this.words()?.nativeElement.focus());
+  }
+
+  protected finish(): void {
+    this.renderer.cancel();
+    this.text.set('');
+    this.finished.emit();
   }
 
   protected close(): void {

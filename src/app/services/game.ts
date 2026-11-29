@@ -324,7 +324,7 @@ export class GameService {
         look: 'red',
         layout: 'end',
         main: "That's a wrap on 2026.",
-        sub: 'Thanks for reflecting. Same time next year?',
+        sub: 'Same time next year?',
       };
     }
     const card = step.card;
