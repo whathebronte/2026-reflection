@@ -4,7 +4,15 @@
 //   level  - which level it belongs to (filled in once the physical card levels are shared)
 //   source - where it came from: "2025 app", "physical cards", or "both"
 //
-// Level names and rules will be added here once confirmed.
+//   type   - "question" (default) or "wildcard" (an action card, e.g. for all players)
+//
+// Physical cards are transcribed as written. Wording polish comes later.
+
+const LEVELS = {
+  1: { name: null },               // name still to come from the physical cards
+  2: { name: "Connection" },
+  3: { name: "The Next Chapter" },
+};
 
 const QUESTIONS = [
   // From the 2025 app (no levels existed in that version)
@@ -27,5 +35,14 @@ const QUESTIONS = [
   { text: "What am I most thankful for this year?", level: null, source: "2025 app" },
   { text: "What advice would I give my future self?", level: null, source: "2025 app" },
 
-  // From the physical cards: to be added from screenshots
+  // From the physical cards (batch 1)
+  { text: "What are you craving for?", level: 2, source: "physical cards" },
+
+  { text: "What's one truth about yourself you want to embrace next year?", level: 3, source: "physical cards" },
+  { text: "If you would give yourself one piece of advice for next year, what would it be?", level: 3, source: "physical cards" },
+  { text: "If your life next year was a story, what would you want the plot twist to be?", level: 3, source: "physical cards" },
+  { text: "What do you want to forgive yourself for?", level: 3, source: "physical cards" },
+  { text: "What's something you want to say \"yes\" and \"no\" to more often next year?", level: 3, source: "physical cards" },
+  { text: "What's something you want to leave behind?", level: 3, source: "physical cards" },
+  { text: "Write down one fear you want to leave behind. Fold it and put it in the centre. All players.", level: 3, source: "physical cards", type: "wildcard" },
 ];
