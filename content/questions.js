@@ -35,8 +35,16 @@ const QUESTIONS = [
   { text: "What am I most thankful for this year?", level: null, source: "2025 app" },
   { text: "What advice would I give my future self?", level: null, source: "2025 app" },
 
-  // From the physical cards (batch 1)
+  // From the physical cards
   { text: "What are you craving for?", level: 2, source: "physical cards" },
+  { text: "What did you let go of this year that you thought you never could?", level: 2, source: "physical cards" },
+  { text: "When did you feel most vulnerable this year?", level: 2, source: "physical cards" },
+  { text: "What's a boundary you set this year?", level: 2, source: "physical cards" },
+  { text: "What's one way you've grown in your relationships this year?", level: 2, source: "physical cards" },
+  { text: "What's something you learned about yourself through relationships this year?", level: 2, source: "physical cards" },
+  { text: "What's a conversation you had this year that changed your perspective?", level: 2, source: "physical cards" },
+  { text: "Who or what surprised you the most this year, and why?", level: 2, source: "physical cards" },
+  { text: "Point to someone at the table and share one thing about them that inspires you.", level: 2, source: "physical cards", type: "wildcard" },
 
   { text: "What's one truth about yourself you want to embrace next year?", level: 3, source: "physical cards" },
   { text: "If you would give yourself one piece of advice for next year, what would it be?", level: 3, source: "physical cards" },
