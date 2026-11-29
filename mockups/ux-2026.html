@@ -1,7 +1,7 @@
 <title>Reflection 2026 UX</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion, quiet and intimate: a conversation card game passed between friends
    IDEA one printed card held in the hand, with nothing else competing for attention
@@ -101,6 +101,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bb.ghostb{background:transparent;color:#f4ede4;border:1px solid rgba(244,237,228,.3)}
 .safety{font-size:12px!important;margin-top:14px!important}
 .gone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.phone[data-style=quiet],.phone[data-style=type]{--red:#E2302A}
+.phone[data-style=quiet] .qlabel,.phone[data-style=type] .qlabel{visibility:hidden}
+.phone[data-style=quiet] .q{font:500 clamp(20px,6.2cqw,25px)/1.38 Inter,sans-serif;letter-spacing:-.005em;max-width:17ch}
+.phone[data-style=quiet] .title{font-weight:600;font-size:clamp(28px,9cqw,36px)}
+.phone[data-style=quiet] .lname{font-weight:600;letter-spacing:-.02em}
+.phone[data-style=quiet] .lead{font-weight:500}
+.phone[data-style=quiet] .cfoot,.phone[data-style=type] .cfoot{font-size:10px;letter-spacing:.08em;opacity:.6}
+.phone[data-style=type] .card{font-family:'Courier Prime',ui-monospace,monospace}
+.phone[data-style=type] .q{font:400 clamp(19px,5.8cqw,23px)/1.45 'Courier Prime',ui-monospace,monospace;letter-spacing:0;max-width:18ch}
+.phone[data-style=type] .title{font:700 clamp(30px,9.5cqw,38px)/1.08 'Courier Prime',ui-monospace,monospace;letter-spacing:-.01em}
+.phone[data-style=type] .lname{font:700 clamp(25px,8.2cqw,33px)/1.12 'Courier Prime',ui-monospace,monospace;letter-spacing:-.01em}
+.phone[data-style=type] .lead{font:400 clamp(18px,5.4cqw,21px)/1.4 'Courier Prime',ui-monospace,monospace;letter-spacing:0}
+.styles{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+.styles span{font-size:14px;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel)}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .notes h1{margin:8px 0 6px;font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.02em}
 .notes .lede{margin:0 0 22px;color:var(--muted);max-width:58ch}
 .jump{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin-bottom:28px}
@@ -118,7 +135,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div class="band">
 <div class="wrap">
-  <div class="phone" id="phone">
+  <div class="phone" id="phone" data-style="bold">
     <div class="screen">
       <div class="top">
         <button class="pill" id="pill" aria-label="Options" aria-expanded="false" aria-controls="menu"><svg width="16" height="4" viewBox="0 0 16 4" aria-hidden="true"><circle cx="2" cy="2" r="1.8" fill="currentColor"/><circle cx="8" cy="2" r="1.8" fill="currentColor"/><circle cx="14" cy="2" r="1.8" fill="currentColor"/></svg></button>
@@ -164,6 +181,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="notes">
     <h1>Reflection 2026, the new flow</h1>
     <p class="lede">A working mock. Play it in the phone: pick who's playing, follow the quick tutorial, then swipe through the cards. On a laptop, drag with the mouse or use the arrow keys.</p>
+    <div class="styles"><span>Card style</span><div class="seg" role="group" aria-label="Card style"><button data-style="bold" aria-pressed="true">Bold</button><button data-style="quiet" aria-pressed="false">Quiet</button><button data-style="type" aria-pressed="false">Typewriter</button></div></div>
     <div class="jump">
       <button data-jump="start">1. Start</button>
       <button data-jump="tour">2. Gesture tutorial</button>
@@ -180,7 +198,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <li><b>Start</b><span>The opening card is only the title, set smaller and calmer. "Who's playing?" sits under it as three simple buttons.</span></li>
       <li><b>Practice cards</b><span>The tutorial uses five dark practice cards before the real deck, so nobody skips a real question while learning. The deck starts fresh at Level 1 afterwards.</span></li>
       <li><b>Card anatomy</b><span>Like a printed card: a small label at the top (level or wildcard), the question in the middle, the deck name at the bottom. Taller 5:7 proportions.</span></li>
-      <li><b>Type</b><span>Same heavy Inter as 2025, set tighter and balanced so questions break into even lines.</span></li>
+      <li><b>Card style</b><span>Three options to compare with the switch above. Bold: the 2025 weight. Quiet: brighter red, lighter type, no label above questions. Typewriter: the same, set in Courier Prime, an open-licence typewriter font.</span></li>
       <li><b>Less chrome</b><span>No logo bar, no tutorial pop-ups, no thick card stack. Just the ⋯ button, which pulses on the last practice card.</span></li>
       <li><b>Progress</b><span>Three thin bars, one per level, filling as you go.</span></li>
     </ul>
@@ -264,7 +282,7 @@ function render(anim){
     if(it.t==='level'){const L=LV[it.l];h=head(`Level ${it.l} of 3`)+`<div class="cbody"><p class="lname">${L.name}</p><p class="ldesc">${L.desc}</p></div>`+mark}
     else if(it.t==='card'){const c=it.c;
       if(c.wild){card.classList.add('wild');h=head('Wildcard',c.all&&S.mode!=='solo'?'Everyone plays':'')+`<div class="cbody"><p class="q">${txt(c)}</p>${c.burn?'<button class="burnbtn" id="burnbtn">Burn it on screen</button>':''}</div>`+mark}
-      else h=head(LV[c.level].name)+`<div class="cbody"><p class="q">${txt(c)}</p></div>`+mark}
+      else h=head(LV[c.level].name).replace('class="chead"','class="chead qlabel"')+`<div class="cbody"><p class="q">${txt(c)}</p></div>`+mark}
     else h=head('')+`<div class="cbody"><p class="lname">That's a wrap on 2026.</p><p class="ldesc">Thanks for reflecting. Same time next year?</p></div>`+mark}
   card.innerHTML=h;void card.offsetWidth;if(anim)card.classList.add(anim);
   footer();
@@ -369,6 +387,7 @@ function jump(n){
   if(n==='menu')setTimeout(openMenu,60);
   if(n==='burn')setTimeout(openBurn,350);
 }
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{$('#phone').dataset.style=b.dataset.style;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
 document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>jump(b.dataset.jump)));
 
 /* ---------- Burn ritual ---------- */
