@@ -56,7 +56,7 @@ export const CARDS: readonly Card[] = [
     kind: 'question',
     level: 1,
     source: 'physical cards',
-    text: "What's one thing you're grateful for this year that you didn't expect?",
+    text: "What's one thing you're grateful for this year?",
   },
   {
     id: 'l1-wild-photo',
