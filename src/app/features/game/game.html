@@ -1,0 +1,74 @@
+<div class="screen">
+  <div class="top">
+    <button
+      #pill
+      type="button"
+      class="pill"
+      aria-label="Options"
+      aria-controls="options-menu"
+      [attr.aria-expanded]="menuOpen()"
+      [class.pulse]="game.highlightMenu()"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      <svg width="16" height="4" viewBox="0 0 16 4" aria-hidden="true">
+        <circle cx="2" cy="2" r="1.8" fill="currentColor" />
+        <circle cx="8" cy="2" r="1.8" fill="currentColor" />
+        <circle cx="14" cy="2" r="1.8" fill="currentColor" />
+      </svg>
+    </button>
+  </div>
+
+  <main class="stage">
+    <p class="drag-label" [class.on]="dragLabel()" aria-hidden="true">{{ dragLabel() }}</p>
+    <div class="deck">
+      <div class="under" [class.gone]="isEnd()"></div>
+      <div
+        class="card"
+        appSwipeCard
+        tabindex="0"
+        aria-live="polite"
+        aria-roledescription="card"
+        [class.paper]="game.view().look === 'paper'"
+        [class.practice]="game.view().look === 'practice'"
+        [locked]="burning()"
+        (gesture)="onGesture($event)"
+        (dragIntent)="onDrag($event)"
+      >
+        <app-card-face [view]="game.view()" (burn)="openBurn()" />
+      </div>
+      <div class="touch" [class]="'touch hint-' + game.touchHint()" aria-hidden="true"></div>
+    </div>
+  </main>
+
+  <app-game-footer
+    [view]="game.footer()"
+    (chooseMode)="chooseMode($event)"
+    (skipPractice)="run(game.skipPractice())"
+    (playAgain)="run(game.restart())"
+  />
+</div>
+
+@if (menuOpen()) {
+  <app-options-menu
+    id="options-menu"
+    [level]="menuLevel()"
+    [mode]="game.mode()"
+    [canUndo]="game.canUndo()"
+    (undo)="undo()"
+    (jump)="jump($event)"
+    (changeMode)="changeMode($event)"
+    (practice)="run(game.replayPractice())"
+    (restart)="run(game.restart())"
+    (share)="share()"
+  />
+}
+
+@if (toast()) {
+  <div class="toast" role="status">{{ toast() }}</div>
+}
+
+@defer (when burning()) {
+  @if (burning()) {
+    <app-burn-ritual (closed)="burning.set(false)" />
+  }
+}

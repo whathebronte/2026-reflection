@@ -1,1 +1,175 @@
-/* You can add global styles to this file, and also import other style files */
+/* Inter is bundled with the app (no requests to Google), so nothing about visitors leaks to third parties. */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f8f7f5, #131111);
+  --ink: light-dark(#1a1716, #f3efea);
+  --muted: light-dark(#7d756f, #9a928c);
+  --line: light-dark(rgba(26, 23, 22, 0.1), rgba(243, 239, 234, 0.12));
+  --panel: light-dark(#ffffff, #1e1b1a);
+  --red: #d2261d;
+  --paper: #fffbf5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.55 'Inter Variable',
+    Inter,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+app-root {
+  display: block;
+  height: 100%;
+}
+
+/* Card motion. Kept global because the swipe directive adds these classes to the card. */
+.enter-rise {
+  animation: enter-rise 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.enter-from-left {
+  animation: enter-from-left 0.34s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.enter-flip {
+  animation: enter-flip 0.2s ease-out;
+}
+.shake {
+  animation: shake 0.35s;
+}
+
+@keyframes enter-rise {
+  from {
+    transform: translateY(14px) scale(0.965);
+    opacity: 0.2;
+  }
+}
+@keyframes enter-from-left {
+  from {
+    transform: translateX(-130%) rotate(-12deg);
+  }
+}
+@keyframes enter-flip {
+  from {
+    transform: rotateY(-90deg);
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(210, 38, 29, 0.35);
+  }
+  60% {
+    box-shadow: 0 0 0 9px rgba(210, 38, 29, 0);
+  }
+}
+@keyframes hint-tap {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+  20%,
+  60% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.82);
+  }
+}
+@keyframes hint-left {
+  0% {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  15% {
+    opacity: 1;
+    transform: translateX(50px);
+  }
+  75% {
+    opacity: 1;
+    transform: translateX(-80px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-90px);
+  }
+}
+@keyframes hint-right {
+  0% {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  15% {
+    opacity: 1;
+    transform: translateX(-50px);
+  }
+  75% {
+    opacity: 1;
+    transform: translateX(80px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(90px);
+  }
+}
+@keyframes hint-up {
+  0% {
+    opacity: 0;
+    transform: translateY(60px);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(60px);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-90px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-100px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .touch {
+    opacity: 0.85 !important;
+  }
+}

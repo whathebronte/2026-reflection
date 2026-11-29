@@ -14,7 +14,7 @@ export const LEVELS: Record<LevelId, Level> = {
   3: {
     id: 3,
     name: 'The Next Chapter',
-    description: 'Look ahead: what you will carry forward and what you will leave behind.',
+    description: 'Look ahead: what you carry forward and what you leave behind.',
   },
 };
 

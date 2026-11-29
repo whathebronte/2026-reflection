@@ -1,0 +1,158 @@
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { BurnRitual } from '../burn-ritual/burn-ritual';
+import { LevelId, PlayMode } from '../../models/card';
+import { Gesture, Move } from '../../models/game';
+import { GameService } from '../../services/game';
+import { SwipeCard } from '../../shared/swipe-card';
+import { CardFace } from './card-face';
+import { GameFooter } from './game-footer';
+import { OptionsMenu } from './options-menu';
+
+const DRAG_LABELS: Record<Gesture, string> = {
+  next: 'Next card',
+  back: 'Back',
+  skip: 'Next level',
+  tap: '',
+};
+const KEYS: Record<string, Gesture> = {
+  ArrowLeft: 'next',
+  ArrowRight: 'back',
+  ArrowUp: 'skip',
+  Enter: 'tap',
+  ' ': 'tap',
+};
+
+/** The one screen of the game: the card, the line under it, the ⋯ menu and the burn ritual. */
+@Component({
+  selector: 'app-game',
+  imports: [CardFace, GameFooter, OptionsMenu, SwipeCard, BurnRitual],
+  templateUrl: './game.html',
+  styleUrl: './game.scss',
+  host: {
+    '(document:keydown)': 'onKey($event)',
+    '(document:pointerdown)': 'onDocumentPointer($event)',
+  },
+})
+export class Game {
+  protected readonly game = inject(GameService);
+  protected readonly menuOpen = signal(false);
+  protected readonly burning = signal(false);
+  protected readonly dragLabel = signal('');
+  protected readonly toast = signal('');
+  protected readonly isEnd = computed(
+    () => this.game.screen() === 'deck' && this.game.currentStep().kind === 'end',
+  );
+  protected readonly menuLevel = computed<LevelId | null>(() =>
+    this.game.screen() === 'deck' ? this.game.currentLevel() : null,
+  );
+
+  private readonly card = viewChild.required(SwipeCard);
+  private readonly pill = viewChild.required<ElementRef<HTMLElement>>('pill');
+  private busy = false;
+  private toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.toastTimer));
+  }
+
+  /** Plays a move: card leaves, the game updates, the next card arrives. */
+  protected async run(move: Move): Promise<void> {
+    if (this.busy) return;
+    this.menuOpen.set(false);
+    const card = this.card();
+    if (move.kind === 'shake') return card.shake();
+    if (move.kind === 'stay') return card.snap();
+    this.busy = true;
+    try {
+      await card.out(move.exit);
+      move.apply();
+      card.enter(move.enter);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  protected onGesture(g: Gesture): void {
+    void this.run(this.game.resolve(g));
+  }
+
+  protected onDrag(g: Gesture | null): void {
+    this.dragLabel.set(g && this.game.screen() !== 'welcome' ? DRAG_LABELS[g] : '');
+  }
+
+  protected chooseMode(mode: PlayMode): void {
+    void this.run(this.game.chooseMode(mode));
+  }
+
+  protected changeMode(mode: PlayMode): void {
+    this.game.setMode(mode);
+  }
+
+  protected undo(): void {
+    this.onGesture('back');
+  }
+
+  protected jump(level: LevelId): void {
+    void this.run(this.game.jumpToLevel(level));
+  }
+
+  protected openBurn(): void {
+    this.menuOpen.set(false);
+    this.burning.set(true);
+  }
+
+  protected onKey(e: KeyboardEvent): void {
+    if (this.burning()) return;
+    if (e.key === 'Escape' && this.menuOpen()) {
+      this.menuOpen.set(false);
+      this.pill().nativeElement.focus();
+      return;
+    }
+    const target = e.target as Element | null;
+    if (target?.closest('button, textarea, input, a')) return;
+    const g = KEYS[e.key];
+    if (!g) return;
+    e.preventDefault();
+    this.onGesture(g);
+  }
+
+  protected onDocumentPointer(e: PointerEvent): void {
+    const target = e.target as Element | null;
+    if (this.menuOpen() && !target?.closest('app-options-menu, .pill')) this.menuOpen.set(false);
+  }
+
+  /** Uses the phone's share sheet when there is one, otherwise copies the link. */
+  protected async share(): Promise<void> {
+    this.menuOpen.set(false);
+    const url = new URL('.', document.baseURI).href;
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({
+          title: 'Reflect 2026',
+          text: 'A card game for looking back on the year.',
+          url,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      this.showToast('Link copied. Send it to your friends.');
+    } catch (err) {
+      if ((err as DOMException | null)?.name === 'AbortError') return;
+      this.showToast(`Copy this link: ${url}`);
+    }
+  }
+
+  private showToast(text: string): void {
+    this.toast.set(text);
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.toast.set(''), 2800);
+  }
+}

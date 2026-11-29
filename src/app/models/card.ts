@@ -1,27 +1,27 @@
 /**
  * The shapes of everything in the deck.
- * Think of these as the "rules" for what a card or a level must contain.
+ * Think of these as the rules for what a card or a level must contain.
  */
 
 /** The three levels. Players always start at 1 and move up when ready. */
 export type LevelId = 1 | 2 | 3;
 
-/** How the game is being played: passed around a group, or alone. */
-export type PlayMode = 'group' | 'solo';
+/** Who is playing: one person, two people, or a group passing the phone. */
+export type PlayMode = 'solo' | 'partner' | 'group';
 
 /** A level, like the title card at the front of each pile in the physical deck. */
 export interface Level {
   id: LevelId;
-  /** e.g. "Connection" */
+  /** For example "Connection". */
   name: string;
   /** One line shown on the level's title card. */
   description: string;
 }
 
-/** Where a card came from, so we can tell the two decks apart later. */
+/** Where a card came from, so the two original decks can be told apart. */
 export type CardSource = 'physical cards' | '2025 app';
 
-/** A normal question everyone answers in turn. */
+/** A normal question. */
 export interface QuestionCard {
   id: string;
   kind: 'question';
@@ -30,16 +30,18 @@ export interface QuestionCard {
   source: CardSource;
 }
 
-/** An action card. Wildcards can have different wording for solo play. */
+/** An action card. Its wording changes with who is playing. */
 export interface WildCard {
   id: string;
   kind: 'wildcard';
   level: LevelId;
-  /** Wording used in group mode. */
+  /** Wording for a group. */
   text: string;
-  /** Wording used in solo mode. */
+  /** Wording for two people. */
+  partnerText: string;
+  /** Wording for one person. */
   soloText: string;
-  /** True when every player takes part, not only the person who drew it. */
+  /** True when everyone takes part, not only the person holding the phone. */
   allPlayers: boolean;
   /** Optional on-screen ritual offered with this card. */
   ritual?: 'burn';
