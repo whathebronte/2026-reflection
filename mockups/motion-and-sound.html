@@ -1,0 +1,141 @@
+<title>Reflect 2026 Motion and Sound</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a design review of two optional extras, shown live
+   IDEA two panels you can poke: the title card arriving, and the sounds the game could make
+   PICTURE a phone frame per idea with the real cards inside
+   COLOUR white ground, the game's card red, ink for text
+   TYPE Inter
+   LAYOUT two phones side by side with controls under each; stacks on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ef,#100e0d);--ink:light-dark(#1a1716,#f3efea);--muted:light-dark(#6e6660,#a39b94);--line:light-dark(rgba(26,23,22,.12),rgba(243,239,234,.16));--panel:light-dark(#ffffff,#1d1a19);--red:#d2261d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1060px;margin:0 auto}
+h1{margin:0 0 6px;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em}
+.lede{margin:0 0 28px;color:var(--muted);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+.box h2{margin:0 0 4px;font-size:20px}.box p.d{margin:0 0 16px;color:var(--muted);font-size:15px}
+.phone{position:relative;width:min(100%,320px);aspect-ratio:9/16;margin:0 auto;background:#fff;border:8px solid light-dark(#1d1a18,#2c2724);border-radius:38px;overflow:hidden;container-type:size}
+.stage{position:absolute;inset:0;display:grid;place-items:center}
+.deck{position:relative;width:62cqw;aspect-ratio:5/7}
+.card{position:absolute;inset:0;border-radius:14px;background:#d2261d;color:#fff;display:grid;place-items:center;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.12),0 14px 28px -16px rgba(120,10,5,.6);will-change:transform}
+.card b{font-size:8.6cqw;font-weight:800;line-height:1.04;letter-spacing:-.012em}.card b i{font-style:normal;font-weight:400;opacity:.72;display:block}
+.card small{position:absolute;bottom:3.4cqw;left:0;right:0;font-size:2.6cqw;font-weight:800;letter-spacing:.02em;text-transform:uppercase;opacity:.55}
+.behind{background:#b31f17;opacity:0}
+.who{position:absolute;left:0;right:0;bottom:7cqw;display:flex;gap:2cqw;justify-content:center;padding:0 5cqw}
+.who span{flex:1;padding:2.4cqw 0;border:1px solid var(--line);border-radius:3cqw;font-size:3cqw;font-weight:600;text-align:center;background:#fff;color:#1a1716;opacity:0}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;transition:transform .2s cubic-bezier(.3,1.7,.5,1)}
+button:active{transform:scale(.94);transition-duration:.06s}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel);gap:2px}.seg button{border:0;background:none;padding:8px 14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sounds{display:grid;gap:10px;margin-top:6px}
+.snd{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.snd .play{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+.snd .t b{display:block;font-size:15px}.snd .t span{font-size:13px;color:var(--muted)}
+.mute{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 6px;font-size:14px}
+.sw{position:relative;width:48px;height:28px;border-radius:999px;background:var(--line);border:0;padding:0}.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}.sw[aria-pressed=true]{background:var(--red)}.sw[aria-pressed=true]::after{transform:translateX(20px)}
+.note{margin-top:28px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card{animation:none!important}}
+</style>
+<div class="band"><div class="wrap">
+  <h1>Two optional extras</h1>
+  <p class="lede">Poke them. Nothing here is in the game yet.</p>
+  <div class="grid">
+    <section class="box">
+      <h2>5. The title card arriving</h2>
+      <p class="d">What people see the first time the link opens. Pick a style and replay it.</p>
+      <div class="phone" id="ph"><div class="stage"><div class="deck" id="deck">
+        <div class="card behind" id="b2"><small>Reflect 2026</small></div><div class="card behind" id="b1"><small>Reflect 2026</small></div>
+        <div class="card" id="front"><b>Reflect<i>2026</i></b><small>30 cards, 3 levels</small></div>
+      </div><div class="who" id="who"><span>Just me</span><span>Two of us</span><span>A group</span></div></div></div>
+      <div class="btns">
+        <div class="seg" role="group" aria-label="Arrival style" id="styles">
+          <button data-s="deal" aria-pressed="true">Deal</button><button data-s="shuffle" aria-pressed="false">Shuffle</button><button data-s="settle" aria-pressed="false">Settle</button>
+        </div>
+        <button id="replay">Replay</button>
+      </div>
+      <p class="d" id="sdesc" style="text-align:center;margin-top:10px"></p>
+    </section>
+    <section class="box">
+      <h2>6. Sound</h2>
+      <p class="d">Soft and optional. Off until someone turns it on in the menu.</p>
+      <div class="mute"><span>Sound (menu toggle)</span><button class="sw" id="sw" aria-pressed="false" aria-label="Sound off"></button></div>
+      <div class="sounds">
+        <div class="snd"><button class="play" data-k="swipe" aria-label="Play swipe"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button><div class="t"><b>Card swipe</b><span>A quick paper whoosh as the card leaves</span></div></div>
+        <div class="snd"><button class="play" data-k="flip" aria-label="Play flip"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button><div class="t"><b>Level card flip</b><span>A short flick when a level title turns over</span></div></div>
+        <div class="snd"><button class="play" data-k="press" aria-label="Play press"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button><div class="t"><b>Button tap</b><span>A tiny soft tick</span></div></div>
+        <div class="snd"><button class="play" data-k="burn" aria-label="Play burn"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button><div class="t"><b>The burn</b><span>A match strike, then a quiet crackle for about 6 seconds</span></div></div>
+      </div>
+    </section>
+  </div>
+  <p class="note">All sounds are made live in your browser from scratch, so they add nothing to the page weight. Real versions would be tuned further and capped at a low volume.</p>
+</div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=t=>1-Math.pow(1-t,3);const back=t=>{const c=1.5;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const front=$('#front'),b1=$('#b1'),b2=$('#b2'),who=[...document.querySelectorAll('.who span')];
+let style='deal',raf=0;
+const DESC={deal:'Three cards are dealt out of nowhere, one after another, and land in a neat stack.',shuffle:'The cards riffle past each other like a shuffle, then square up into a stack.',settle:'One card drops in and settles with a small bounce. Quiet and quick.'};
+function frame(t){
+  const ws=who;
+  if(style==='deal'){
+    const f=(i,s,d)=>clamp((t-s)/d);
+    const c2=back(f(0,.05,.55)),c1=back(f(0,.3,.55)),c0=back(f(0,.55,.6));
+    b2.style.opacity=clamp((t-.05)/.1);b1.style.opacity=clamp((t-.3)/.1);front.style.opacity=clamp((t-.55)/.1);
+    b2.style.transform=`translate(${lerp(-160,0,c2)}%,${lerp(-40,0,c2)}%) rotate(${lerp(-40,0,c2)}deg)`;
+    b1.style.transform=`translate(${lerp(160,0,c1)}%,${lerp(-40,0,c1)}%) rotate(${lerp(40,0,c1)}deg)`;
+    front.style.transform=`translate(0,${lerp(180,0,c0)}%) rotate(${lerp(-18,0,c0)}deg) scale(${lerp(.9,1,c0)})`;
+    var end=1.3;
+  }else if(style==='shuffle'){
+    const p=clamp(t/.9),s=Math.sin(p*Math.PI*3);const settle=ease(clamp((t-.7)/.5));
+    b2.style.opacity=b1.style.opacity=front.style.opacity=clamp(t/.15);
+    b2.style.transform=`translate(${s*38*(1-settle)}%,${-4*(1-settle)}%) rotate(${s*10*(1-settle)}deg)`;
+    b1.style.transform=`translate(${-s*38*(1-settle)}%,${4*(1-settle)}%) rotate(${-s*10*(1-settle)}deg)`;
+    front.style.transform=`translate(${Math.cos(p*Math.PI*3)*14*(1-settle)}%,${-Math.sin(p*Math.PI*2)*8*(1-settle)}%) rotate(${Math.sin(p*Math.PI*3)*4*(1-settle)}deg)`;
+    var end=1.3;
+  }else{
+    const c=back(clamp((t-.1)/.7));
+    b1.style.opacity=b2.style.opacity=0;front.style.opacity=clamp(t/.2);
+    front.style.transform=`translateY(${lerp(-120,0,c)}%) rotate(${lerp(6,0,c)}deg)`;
+    var end=1;
+  }
+  const w=clamp((t-end+.1)/.5);ws.forEach((el,i)=>{const a=ease(clamp((t-end+.1-i*.08)/.45));el.style.opacity=a;el.style.transform=`translateY(${lerp(10,0,a)}px)`});
+  front.style.opacity=Math.max(+front.style.opacity,0);
+}
+function play(){cancelAnimationFrame(raf);$('#sdesc').textContent=DESC[style];
+  if(reduce){frame(3);return}
+  const t0=performance.now();const run=now=>{const t=(now-t0)/1000;frame(t);if(t<2.6)raf=requestAnimationFrame(run)};raf=requestAnimationFrame(run)}
+document.querySelectorAll('#styles button').forEach(b=>b.addEventListener('click',()=>{style=b.dataset.s;document.querySelectorAll('#styles button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));play()}));
+$('#replay').addEventListener('click',play);play();
+
+/* ---- sound, built from scratch with the Web Audio API ---- */
+let ac=null,master=null,on=false;
+function ctx(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.5;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+function noise(dur){const a=ctx(),n=a.sampleRate*dur,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=buf;return s}
+function env(g,t0,a,pk,d){g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(pk,t0+a);g.gain.exponentialRampToValueAtTime(.0001,t0+a+d)}
+const SOUNDS={
+  swipe(){const a=ctx(),t=a.currentTime,s=noise(.3),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(1200,t);f.frequency.exponentialRampToValueAtTime(4200,t+.22);env(g,t,.03,.5,.22);s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+.3)},
+  flip(){const a=ctx(),t=a.currentTime;for(const [o,fr,v] of [[0,2600,.45],[.07,1800,.35]]){const s=noise(.1),f=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=fr;env(g,t+o,.004,v,.06);s.connect(f).connect(g).connect(master);s.start(t+o);s.stop(t+o+.1)}},
+  press(){const a=ctx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(300,t+.05);env(g,t,.003,.22,.06);o.connect(g).connect(master);o.start(t);o.stop(t+.1)},
+  burn(){const a=ctx(),t=a.currentTime;
+    const s=noise(.35),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(3200,t+.3);env(g,t,.01,.55,.3);s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+.35);
+    const o=a.createOscillator(),og=a.createGain();o.type='triangle';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(70,t+.5);env(og,t+.04,.05,.18,.6);o.connect(og).connect(master);o.start(t+.04);o.stop(t+.8);
+    // crackle: many tiny pops, strongest in the middle of the burn
+    for(let i=0;i<70;i++){const at=.3+Math.random()*5.6,k=Math.sin(Math.PI*(at-.3)/5.6),c=a.createBufferSource(),b=a.createBuffer(1,900,a.sampleRate),d=b.getChannelData(0);for(let j=0;j<900;j++)d[j]=(Math.random()*2-1)*Math.exp(-j/110);c.buffer=b;const cf=a.createBiquadFilter(),cg=a.createGain();cf.type='bandpass';cf.frequency.value=1400+Math.random()*3400;cf.Q.value=1.2;cg.gain.value=(.15+Math.random()*.35)*(.25+.75*k);c.connect(cf).connect(cg).connect(master);c.start(t+at)}
+    // low fire rumble
+    const r=noise(6.2),rf=a.createBiquadFilter(),rg=a.createGain();rf.type='lowpass';rf.frequency.value=380;rg.gain.setValueAtTime(0,t);rg.gain.linearRampToValueAtTime(.2,t+.8);rg.gain.linearRampToValueAtTime(.12,t+3.8);rg.gain.exponentialRampToValueAtTime(.0001,t+6.2);r.connect(rf).connect(rg).connect(master);r.start(t+.1);r.stop(t+6.3)}
+};
+const hint=document.createElement('p');hint.className='d';hint.style.cssText='margin:8px 0 0;color:var(--red);font-weight:600';hint.hidden=true;hint.textContent='Sound is off. Turn it on above to listen.';document.querySelector('.sounds').after(hint);
+document.querySelectorAll('.play').forEach(b=>b.addEventListener('click',()=>{if(!on){hint.hidden=false;return}hint.hidden=true;try{SOUNDS[b.dataset.k]()}catch(e){}}));
+$('#sw').addEventListener('click',()=>{on=!on;hint.hidden=true;$('#sw').setAttribute('aria-pressed',String(on));$('#sw').setAttribute('aria-label',on?'Sound on':'Sound off')});
+}
+</script>
