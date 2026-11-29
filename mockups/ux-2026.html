@@ -35,7 +35,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cbody{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
 .cfoot{text-align:center;font-size:11px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;opacity:.55}
 .q{margin:0;font:700 clamp(21px,6.6cqw,28px)/1.25 Inter,sans-serif;letter-spacing:-.018em;text-wrap:balance;max-width:16ch}
-.title{margin:0;font:900 clamp(46px,16cqw,68px)/.9 Inter,sans-serif;letter-spacing:-.04em;text-transform:uppercase}
+.title{margin:0;font:800 clamp(34px,11cqw,44px)/1.02 Inter,sans-serif;letter-spacing:-.035em}
+.title span{font-weight:400;opacity:.72}
+.card.practice{background:#24201e;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2),0 18px 40px -22px rgba(0,0,0,.6)}
 .lname{margin:0;font:800 clamp(30px,10cqw,40px)/1.02 Inter,sans-serif;letter-spacing:-.03em;text-wrap:balance}
 .ldesc{margin:0;font-size:15px;line-height:1.45;opacity:.88;max-width:22ch;text-wrap:balance}
 .lead{margin:0;font:700 clamp(19px,5.8cqw,23px)/1.3 Inter,sans-serif;letter-spacing:-.015em;text-wrap:balance;max-width:17ch}
@@ -67,7 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes fromLeft{from{transform:translateX(-130%) rotate(-12deg)}}
 @keyframes flipIn{from{transform:rotateY(-90deg)}}
 @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
-.touch{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.25);pointer-events:none;z-index:12;opacity:0}
+.touch{position:absolute;left:50%;top:76%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 0 0 7px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.25);pointer-events:none;z-index:12;opacity:0}
 .touch.tap{animation:tap 1.4s infinite}
 .touch.left{animation:sl 1.7s infinite}
 .touch.right{animation:sr 1.7s infinite}
@@ -175,10 +177,11 @@ button{font:inherit;color:inherit;cursor:pointer}
     <h2>What changed in this polish</h2>
     <ul class="changes">
       <li><b>One thing at a time</b><span>Each card now holds a single idea. Choices, tips and progress moved off the card into one quiet line beneath it.</span></li>
-      <li><b>Start</b><span>The opening card is only the title. "Who's playing?" sits under it as three simple buttons, so nothing is squeezed.</span></li>
+      <li><b>Start</b><span>The opening card is only the title, set smaller and calmer. "Who's playing?" sits under it as three simple buttons.</span></li>
+      <li><b>Practice cards</b><span>The tutorial uses five dark practice cards before the real deck, so nobody skips a real question while learning. The deck starts fresh at Level 1 afterwards.</span></li>
       <li><b>Card anatomy</b><span>Like a printed card: a small label at the top (level or wildcard), the question in the middle, the deck name at the bottom. Taller 5:7 proportions.</span></li>
       <li><b>Type</b><span>Same heavy Inter as 2025, set tighter and balanced so questions break into even lines.</span></li>
-      <li><b>Less chrome</b><span>No logo bar, no dark tutorial boxes, no thick card stack. Just the ⋯ button, which pulses once during the tutorial.</span></li>
+      <li><b>Less chrome</b><span>No logo bar, no tutorial pop-ups, no thick card stack. Just the ⋯ button, which pulses on the last practice card.</span></li>
       <li><b>Progress</b><span>Three thin bars, one per level, filling as you go.</span></li>
     </ul>
     <h2>Gestures</h2>
@@ -230,9 +233,14 @@ const C=[
 const LV={1:{name:'Reflection',desc:'Look back at the year: the highlights, the joys, the wins.'},2:{name:'Connection',desc:'Go a little deeper: the people, the lessons, the vulnerable bits.'},3:{name:'The Next Chapter',desc:'Look ahead: what you carry forward and what you leave behind.'}};
 const MODES={solo:['Just me','Solo'],partner:['Two of us','Partner'],group:['A group','3 or more']};
 const HOW={solo:'Find a quiet spot. Read each card and take your time with it.',partner:'Take turns reading a card to each other. You both answer, then swap.',group:'Pass the phone around. Read the card out loud and answer first. Anyone can jump in.'};
-const COACH={1:['Tap the card to flip it.','tap'],2:['Swipe left for the next card. Tapping works too.','left'],3:['Swipe right to bring the last card back.','right'],4:['Swipe up to skip ahead to the next level.','up'],5:['Levels, restart and sharing live in ⋯ up top.','']};
+const TOUR=[
+ {text:'Tap this card to flip it.',g:'tap',need:['tap']},
+ {text:'Swipe left for the next card. Tapping works too.',g:'left',need:['next','tap']},
+ {text:'Changed your mind? Swipe right to bring a card back.',g:'right',need:['back']},
+ {text:'Swipe up to skip ahead to the next level.',g:'up',need:['skip']},
+ {text:'Levels, restart and sharing live in ⋯ up top. Tap to start the real deck.',g:'',need:['tap','next']}];
 const SHARE='https://danilpalma.com/2026-reflection/';
-const S={screen:'welcome',mode:'group',seq:[],pos:0,hist:[],coach:0};
+const S={screen:'welcome',mode:'group',seq:[],pos:0,hist:[],tour:0,toured:false,ret:null};
 const $=s=>document.querySelector(s);
 const card=$('#card'),foot=$('#foot'),touch=$('#touch'),menu=$('#menu'),pill=$('#pill');
 let busy=false,drag=null;
@@ -249,7 +257,8 @@ const head=(a,b='')=>`<div class="chead"><span>${a}</span><span>${b}</span></div
 function render(anim){
   card.className='card';card.style.transition='none';card.style.transform='';card.style.opacity='';
   let h='';
-  if(S.screen==='welcome')h=head('')+`<div class="cbody"><p class="title">Reflect<br>2026</p></div><div class="cfoot">30 cards, 3 levels</div>`;
+  if(S.screen==='welcome')h=head('')+`<div class="cbody"><p class="title">Reflect<br><span>2026</span></p></div><div class="cfoot">30 cards, 3 levels</div>`;
+  else if(S.screen==='tour'){card.classList.add('practice');h=head('Practice',`${S.tour} of ${TOUR.length}`)+`<div class="cbody"><p class="lead">${TOUR[S.tour-1].text}</p></div>`+mark}
   else if(S.screen==='howto')h=head('How to play',MODES[S.mode][0])+`<div class="cbody"><p class="lead">${HOW[S.mode]}</p><p class="ldesc">Three levels. Start light, go deeper when you're ready. You can always pass.</p></div>`+mark;
   else{const it=cur();
     if(it.t==='level'){const L=LV[it.l];h=head(`Level ${it.l} of 3`)+`<div class="cbody"><p class="lname">${L.name}</p><p class="ldesc">${L.desc}</p></div>`+mark}
@@ -265,15 +274,24 @@ function footer(){
   $('#under').style.opacity=S.screen==='game'&&cur().t==='end'?'0':'';
   if(S.screen==='welcome'){foot.innerHTML=`<p class="ask">Who's playing?</p><div class="modes">${Object.entries(MODES).map(([k,[a,b]])=>`<button class="mode" data-mode="${k}">${a}<small>${b}</small></button>`).join('')}</div>`;return}
   if(S.screen==='howto'){foot.innerHTML=`<p class="tip">Tap the card to start.</p>`;touch.classList.add('tap');return}
-  const s=S.coach;
-  if(s>=1&&s<=5){const [msg,g]=COACH[s];if(g)touch.classList.add(g);if(s===5)pill.classList.add('pulse');
-    foot.innerHTML=`<p class="tip">${msg}</p><div class="tipmeta"><span>${s} of 5</span>${s<5?'<button data-c="skip">Skip</button>':''}${s>=4?`<button class="go" data-c="ok">${s===5?'Done':'Got it'}</button>`:''}</div>`;return}
+  if(S.screen==='tour'){const t=TOUR[S.tour-1];if(t.g)touch.classList.add(t.g);if(S.tour===TOUR.length)pill.classList.add('pulse');
+    foot.innerHTML=`<p class="tip">Learn the gestures on practice cards. Your deck is waiting.</p><div class="tipmeta"><button data-c="skip">Skip practice</button></div>`;return}
   const it=cur();if(it.t==='end'){foot.innerHTML=`<button class="mode" id="again" style="padding:12px 22px">Play again</button>`;return}
   const l=levelOf(it),t=idxOf(x=>x.t==='level'&&x.l===l),n=S.seq.filter(x=>x.t==='card'&&x.c.level===l).length,i=it.t==='level'?0:S.pos-t;
   const fill=k=>k<l?100:k>l?0:Math.round(i/n*100);
   foot.innerHTML=`<div class="bars">${[1,2,3].map(k=>`<i><b style="width:${fill(k)}%"></b></i>`).join('')}</div><span class="prog">${it.t==='level'?'Tap to flip':`${i} of ${n}`}</span>`;
 }
-function coachDone(n){if(S.coach===n){S.coach=n+1;if(S.coach>5)S.coach=-1}}
+function startTour(ret){S.ret=ret;S.screen='tour';S.tour=1}
+function endTour(anim){S.toured=true;const r=S.ret;S.ret=null;
+  if(r){S.screen=r.screen;S.pos=r.pos;S.hist=r.hist}else{S.screen='game';S.pos=0;S.hist=[]}
+  render(anim||'in-rise')}
+function tourGo(dir){const t=TOUR[S.tour-1];
+  if(!t.need.includes(dir)){shake();return}
+  const last=S.tour===TOUR.length,adv=()=>{S.tour++};
+  if(last){fly('left',()=>endTour());return}
+  if(dir==='tap'&&S.tour===1){flip(adv);return}
+  if(dir==='back'){fly('right',()=>{adv();render('in-left')});return}
+  fly(dir==='skip'?'up':'left',()=>{adv();render('in-rise')})}
 
 function fly(d,then){busy=true;const m={left:'translate(-135%,-4%) rotate(-14deg)',right:'translate(135%,-4%) rotate(14deg)',up:'translate(0,-145%)'};
   card.style.transition='transform .26s ease-in,opacity .26s ease-in';card.style.transform=m[d];card.style.opacity='0';
@@ -286,14 +304,15 @@ function pickMode(m){S.mode=m;fly('left',()=>{S.screen='howto';render('in-rise')
 function go(dir){
   if(busy)return;closeMenu();
   if(S.screen==='welcome'){shake();return}
+  if(S.screen==='tour'){tourGo(dir);return}
   if(S.screen==='howto'){
-    if(dir==='next'||dir==='tap')fly('left',()=>{S.screen='game';S.pos=0;S.hist=[];if(S.coach===0)S.coach=1;render('in-rise')});
+    if(dir==='next'||dir==='tap')fly('left',()=>{if(S.toured){S.screen='game';S.pos=0;S.hist=[]}else startTour(null);render('in-rise')});
     else if(dir==='back')fly('right',()=>{S.screen='welcome';render('in-left')});else snap();return}
   const it=cur();
-  if(dir==='tap'){if(it.t==='level'){coachDone(1);flip(()=>{S.hist.push(S.pos);S.pos++});return}if(it.t==='end'){snap();return}dir='next'}
-  if(dir==='next'){if(it.t==='end'){shake();return}coachDone(it.t==='level'?1:2);fly('left',()=>{S.hist.push(S.pos);S.pos++;render('in-rise')});return}
-  if(dir==='back'){if(!S.hist.length){shake();return}coachDone(3);fly('right',()=>{S.pos=S.hist.pop();render('in-left')});return}
-  if(dir==='skip'){const n=S.seq.findIndex((x,i)=>i>S.pos&&(x.t==='level'||x.t==='end'));if(n<0){shake();return}coachDone(4);fly('up',()=>{S.hist.push(S.pos);S.pos=n;render('in-rise')})}
+  if(dir==='tap'){if(it.t==='level'){flip(()=>{S.hist.push(S.pos);S.pos++});return}if(it.t==='end'){snap();return}dir='next'}
+  if(dir==='next'){if(it.t==='end'){shake();return}fly('left',()=>{S.hist.push(S.pos);S.pos++;render('in-rise')});return}
+  if(dir==='back'){if(!S.hist.length){shake();return}fly('right',()=>{S.pos=S.hist.pop();render('in-left')});return}
+  if(dir==='skip'){const n=S.seq.findIndex((x,i)=>i>S.pos&&(x.t==='level'||x.t==='end'));if(n<0){shake();return}fly('up',()=>{S.hist.push(S.pos);S.pos=n;render('in-rise')})}
 }
 function intent(k,th){const ax=Math.abs(k.dx),ay=Math.abs(k.dy);if(k.dy<-th&&ay>ax)return'skip';if(k.dx<-th)return'next';if(k.dx>th)return'back';return''}
 const LBL={next:'Next card',back:'Back',skip:'Next level'};
@@ -308,7 +327,7 @@ card.addEventListener('click',e=>{if(e.target.closest('#burnbtn'))openBurn()});
 foot.addEventListener('click',e=>{
   const m=e.target.closest('[data-mode]');if(m){pickMode(m.dataset.mode);return}
   if(e.target.closest('#again')){build();S.screen='welcome';render('in-rise');return}
-  const c=e.target.closest('[data-c]');if(c){if(c.dataset.c==='skip')S.coach=-1;else S.coach=S.coach===4?5:-1;footer()}
+  const c=e.target.closest('[data-c]');if(c&&!busy)fly('left',()=>endTour())
 });
 document.addEventListener('keydown',e=>{if(!$('#burn').hidden||e.target.closest('button,textarea'))return;
   const k={ArrowLeft:'next',ArrowRight:'back',ArrowUp:'skip',Enter:'tap',' ':'tap'}[e.key];if(k&&(document.activeElement===card||document.activeElement===document.body)){e.preventDefault();go(k)}});
@@ -321,7 +340,7 @@ function chips(){
 }
 function openMenu(){chips();menu.hidden=false;pill.setAttribute('aria-expanded','true')}
 function closeMenu(){menu.hidden=true;pill.setAttribute('aria-expanded','false')}
-pill.addEventListener('click',()=>{menu.hidden?openMenu():closeMenu();if(S.coach===5){S.coach=-1;footer()}});
+pill.addEventListener('click',()=>{menu.hidden?openMenu():closeMenu()});
 document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!e.target.closest('#menu,#pill'))closeMenu()});
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 menu.addEventListener('click',e=>{
@@ -330,16 +349,16 @@ menu.addEventListener('click',e=>{
   if(md){S.mode=md.dataset.md;chips();render();return}
   if(!a)return;const act=a.dataset.act;closeMenu();
   if(act==='undo')go('back');
-  if(act==='tour'){const l=S.screen==='game'?levelOf(cur()):1;if(S.screen==='game')S.hist.push(S.pos);S.screen='game';S.pos=idxOf(x=>x.t==='level'&&x.l===l);S.coach=1;render('in-rise')}
+  if(act==='tour'){startTour(S.screen==='game'?{screen:'game',pos:S.pos,hist:S.hist.slice()}:null);render('in-rise')}
   if(act==='restart'){build();S.screen='welcome';render('in-rise')}
   if(act==='share'){const ok=()=>toast('Link copied: '+SHARE),no=()=>toast('Copy this link: '+SHARE);try{navigator.clipboard.writeText(SHARE).then(ok,no)}catch(_){no()}}
 });
 
 function jump(n){
-  closeMenu();closeBurn();S.screen='game';S.coach=-1;
+  closeMenu();closeBurn();S.screen='game';S.ret=null;S.toured=true;
   const at=f=>{S.pos=idxOf(f);S.hist=S.pos>0?[0]:[]};
-  if(n==='start'){build();S.screen='welcome';S.coach=0}
-  if(n==='tour'){S.pos=0;S.hist=[];S.coach=1}
+  if(n==='start'){build();S.screen='welcome';S.toured=false}
+  if(n==='tour'){S.pos=0;S.hist=[];startTour(null)}
   if(n==='card')at((x,i)=>i===1);
   if(n==='wild')at(x=>x.t==='card'&&x.c.id==='l2-wild-inspire');
   if(n==='level')at(x=>x.t==='level'&&x.l===2);
