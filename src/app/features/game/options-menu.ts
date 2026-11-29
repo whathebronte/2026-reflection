@@ -42,15 +42,6 @@ import { LevelId, PlayMode } from '../../models/card';
     <button type="button" class="item" (click)="practice.emit()">Tutorial</button>
     <button type="button" class="item" (click)="restart.emit()">Restart</button>
     <button type="button" class="item" (click)="share.emit()">Share</button>
-    <button
-      type="button"
-      class="item"
-      role="switch"
-      [attr.aria-checked]="soundOn()"
-      (click)="toggleSound.emit()"
-    >
-      Sound {{ soundOn() ? 'on' : 'off' }}
-    </button>
     <div class="sep"></div>
     <p class="credit">
       by
@@ -164,7 +155,6 @@ export class OptionsMenu {
   readonly level = input<LevelId | null>(null);
   readonly mode = input.required<PlayMode>();
   readonly canUndo = input(false);
-  readonly soundOn = input(true);
   readonly undo = output<void>();
   readonly jump = output<LevelId>();
   readonly changeMode = output<PlayMode>();
@@ -172,7 +162,6 @@ export class OptionsMenu {
   readonly practice = output<void>();
   readonly restart = output<void>();
   readonly share = output<void>();
-  readonly toggleSound = output<void>();
 
   protected readonly levelIds = LEVEL_IDS;
   protected readonly modes = MODE_OPTIONS;

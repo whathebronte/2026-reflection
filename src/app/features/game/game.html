@@ -55,7 +55,6 @@
     [level]="menuLevel()"
     [mode]="game.mode()"
     [canUndo]="game.canUndo()"
-    [soundOn]="sound.on()"
     (undo)="undo()"
     (jump)="jump($event)"
     (changeMode)="changeMode($event)"
@@ -63,7 +62,6 @@
     (practice)="run(game.replayPractice())"
     (restart)="run(game.restart())"
     (share)="share()"
-    (toggleSound)="sound.toggle()"
   />
 }
 

@@ -10,8 +10,6 @@ import {
   viewChild,
 } from '@angular/core';
 import { BurnRenderer } from '../../shared/burn/burn-renderer';
-import { BurnSound } from '../../shared/burn/burn-sound';
-import { SoundSettings } from '../../services/sound-settings';
 import { tick } from '../../shared/haptics';
 import { LINE_HEIGHT, NoteLayout, cleanNote, layoutNote } from '../../shared/burn/note-layout';
 
@@ -330,8 +328,6 @@ export class BurnRitual {
   private readonly host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
   private readonly mirror = viewChild<ElementRef<HTMLElement>>('mirror');
   private readonly renderer = new BurnRenderer();
-  private readonly sound = new BurnSound();
-  private readonly soundSettings = inject(SoundSettings);
   /** Size of the handwriting, which shrinks as the note gets longer. */
   protected readonly fontPx = signal(40);
   protected readonly boxHeight = signal(Math.round(40 * LINE_HEIGHT));
@@ -339,14 +335,7 @@ export class BurnRitual {
 
   constructor() {
     afterNextRender(() => this.words()?.nativeElement.focus());
-    inject(DestroyRef).onDestroy(() => {
-      this.renderer.cancel();
-      this.sound.dispose();
-    });
-    // Turning the sound off in the menu silences a burn that is already playing.
-    effect(() => {
-      this.sound.muted = !this.soundSettings.on();
-    });
+    inject(DestroyRef).onDestroy(() => this.renderer.cancel());
     // Re-fit whenever the words change, and once more when the handwriting font has loaded.
     effect(() => {
       this.text();
@@ -383,9 +372,6 @@ export class BurnRitual {
   }
 
   protected async burn(): Promise<void> {
-    // Browsers only allow sound that starts inside the tap itself, so wake audio up first,
-    // before anything waits.
-    this.sound.prime();
     const words = this.text().trim();
     const sheet = this.sheet()?.nativeElement;
     if (!words || !sheet) return;
@@ -399,9 +385,6 @@ export class BurnRitual {
     // other controls fade. Then the fire takes hold.
     this.stage.set('igniting');
     tick(30);
-    // The match strike lines up with the button's flare. Sound plays even with reduced
-    // motion, because that setting is about movement on screen.
-    this.sound.play();
     if (!reduced) await new Promise((r) => setTimeout(r, IGNITE_MS));
     this.stage.set('burning');
     if (reduced) {

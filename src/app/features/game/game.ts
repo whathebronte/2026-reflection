@@ -11,7 +11,6 @@ import { BurnRitual } from '../burn-ritual/burn-ritual';
 import { LevelId, PlayMode } from '../../models/card';
 import { Gesture, Move } from '../../models/game';
 import { GameService } from '../../services/game';
-import { SoundSettings } from '../../services/sound-settings';
 import { SwipeCard } from '../../shared/swipe-card';
 import { ScreenWake } from '../../shared/wake-lock';
 import { CardFace } from './card-face';
@@ -45,7 +44,6 @@ const KEYS: Record<string, Gesture> = {
 })
 export class Game {
   protected readonly game = inject(GameService);
-  protected readonly sound = inject(SoundSettings);
   protected readonly menuOpen = signal(false);
   protected readonly burning = signal(false);
   protected readonly dragLabel = signal('');
