@@ -210,6 +210,13 @@ export const CARDS: readonly Card[] = [
     text: 'What\'s something you want to say "yes" and "no" to more often next year?',
   },
   {
+    id: 'l3-more-of',
+    kind: 'question',
+    level: 3,
+    source: 'new',
+    text: "What's one thing you want more of next year?",
+  },
+  {
     id: 'l3-wild-burn',
     kind: 'wildcard',
     level: 3,

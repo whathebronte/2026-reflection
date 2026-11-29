@@ -19,9 +19,9 @@ describe('shuffle', () => {
 describe('buildSequence', () => {
   const seq = buildSequence(CARDS);
 
-  it('holds all 29 cards plus 3 level cards and a closing card', () => {
-    expect(CARDS.length).toBe(29);
-    expect(seq.length).toBe(33);
+  it('holds all 30 cards plus 3 level cards and a closing card', () => {
+    expect(CARDS.length).toBe(30);
+    expect(seq.length).toBe(34);
     expect(seq.at(-1)).toEqual({ kind: 'end' });
   });
 

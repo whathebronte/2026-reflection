@@ -19,7 +19,7 @@ export interface Level {
 }
 
 /** Where a card came from, so the two original decks can be told apart. */
-export type CardSource = 'physical cards' | '2025 app';
+export type CardSource = 'physical cards' | '2025 app' | 'new';
 
 /** A normal question. */
 export interface QuestionCard {

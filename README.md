@@ -9,7 +9,7 @@ Will live at: https://danilpalma.com/2026-reflection/
 
 - **Start:** the first card asks who's playing (just me, two of us, a group). Wildcards reword themselves to fit.
 - **Practice cards:** first-time players get five dark practice cards that teach each gesture. The real deck starts fresh afterwards, so nobody loses a question. Return visits on the same phone skip straight to the deck.
-- **Three levels:** Reflection, Connection, The Next Chapter. 29 cards: 11, 11 and 7. The burn-ritual wildcard always closes Level 3.
+- **Three levels:** Reflection, Connection, The Next Chapter. 30 cards: 11, 11 and 8. The burn-ritual wildcard always closes Level 3.
 - **Gestures:** tap or swipe left for the next card, swipe right to undo, swipe up to skip to the next level. Arrow keys and Enter work on a laptop.
 - **⋯ menu:** undo, jump to a level, change who's playing, replay the practice, shuffle and restart, share the link.
 - **Burn ritual:** the Level 3 wildcard offers "Burn it on screen": type a fear on paper and watch it burn.
