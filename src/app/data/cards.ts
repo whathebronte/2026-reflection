@@ -25,8 +25,8 @@ export const CARDS: readonly Card[] = [
     text: 'Share a photo from this year that means a lot to you.',
     soloText: 'Find a photo from this year that means a lot to you. What story does it tell?',
   },
-  { id: 'l1-energy', kind: 'question', level: 1, source: '2025 app', text: 'What gave you energy this year, and what drained it?' },
-  { id: 'l1-hits-misses', kind: 'question', level: 1, source: '2025 app', text: 'What were your greatest hits and worst misses this year?' },
+  { id: 'l1-energy', kind: 'question', level: 1, source: '2025 app', text: 'What gave you energy this year?' },
+  { id: 'l1-drained', kind: 'question', level: 1, source: '2025 app', text: 'What drained your energy this year?' },
   { id: 'l1-habit', kind: 'question', level: 1, source: '2025 app', text: 'What habit are you most proud of starting or breaking this year?' },
 
   // Level 2: Connection
@@ -48,12 +48,11 @@ export const CARDS: readonly Card[] = [
     soloText: 'Think of someone who inspired you this year. What was it about them, and have you told them?',
   },
   { id: 'l2-changed-mind', kind: 'question', level: 2, source: '2025 app', text: 'What did you change your mind about this year?' },
-  { id: 'l2-mistake', kind: 'question', level: 2, source: '2025 app', text: "What's a mistake you made this year that you don't regret?" },
   { id: 'l2-challenged', kind: 'question', level: 2, source: '2025 app', text: 'What challenged you the most this year?' },
 
   // Level 3: The Next Chapter
   { id: 'l3-truth', kind: 'question', level: 3, source: 'physical cards', text: "What's one truth about yourself you want to embrace next year?" },
-  { id: 'l3-advice', kind: 'question', level: 3, source: 'physical cards', text: 'If you would give yourself one piece of advice for next year, what would it be?' },
+  { id: 'l3-advice', kind: 'question', level: 3, source: 'physical cards', text: 'If you could give yourself one piece of advice for next year, what would it be?' },
   { id: 'l3-plot-twist', kind: 'question', level: 3, source: 'physical cards', text: 'If your life next year was a story, what would you want the plot twist to be?' },
   { id: 'l3-forgive', kind: 'question', level: 3, source: 'physical cards', text: 'What do you want to forgive yourself for?' },
   { id: 'l3-yes-no', kind: 'question', level: 3, source: 'physical cards', text: 'What\'s something you want to say "yes" and "no" to more often next year?' },
